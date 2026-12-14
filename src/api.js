@@ -3,48 +3,14 @@
 const db = require('./db');
 const S = require('./security');
 const mailer = require('./mailer');
+const { PROD, json, fail, readBody, cookies, clientIp, sameOrigin, cookieHeader, routeLabel } = require('./http');
+const admin = require('./admin');
 
 const SESSION_DAYS = 14;
-const PROD = Boolean(process.env.RAILWAY_ENVIRONMENT || process.env.NODE_ENV === 'production');
 const COOKIE = PROD ? '__Host-fa_session' : 'fa_session';
-const MAX_BODY = 16 * 1024;
 
-// ---------- utilidades HTTP ----------
-function json(res, status, data, extra = {}) {
-  res.writeHead(status, Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, extra));
-  res.end(JSON.stringify(data));
-}
-const fail = (res, status, error) => json(res, status, { error });
 
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return reject(Object.assign(new Error('type'), { status: 415 }));
-    let size = 0; const chunks = [];
-    req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(Object.assign(new Error('big'), { status: 413 })); req.destroy(); } else chunks.push(c); });
-    req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch (e) { reject(Object.assign(new Error('json'), { status: 400 })); } });
-    req.on('error', reject);
-  });
-}
-function cookies(req) {
-  const out = {};
-  (req.headers.cookie || '').split(';').forEach((p) => { const i = p.indexOf('='); if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
-  return out;
-}
-function setSessionCookie(res, value, maxAge) {
-  const parts = [`${COOKIE}=${value}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${maxAge}`];
-  if (PROD) parts.push('Secure');
-  res.setHeader('Set-Cookie', parts.join('; '));
-}
-function clientIp(req) {
-  const xff = process.env.TRUST_PROXY === '1' || PROD ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
-  return xff || req.socket.remoteAddress || 'desconocida';
-}
-// Peticiones que cambian datos: deben venir de esta misma web (Origin) y, con sesión, llevar el token CSRF.
-function sameOrigin(req) {
-  const origin = req.headers.origin;
-  if (!origin) return false;
-  try { return new URL(origin).host === req.headers.host; } catch (e) { return false; }
-}
+function setSessionCookie(res, value, maxAge) { res.setHeader('Set-Cookie', cookieHeader(COOKIE, value, maxAge, 'Lax')); }
 
 // ---------- sesiones ----------
 async function createSession(res, userId) {
@@ -57,7 +23,7 @@ async function getSession(req) {
   const raw = cookies(req)[COOKIE];
   if (!raw || raw.length > 100) return null;
   const r = await db.query(
-    'UPDATE sessions s SET last_seen_at = now() FROM users u WHERE s.token_hash = $1 AND s.expires_at > now() AND u.id = s.user_id RETURNING s.id, s.user_id, s.csrf_token, u.email',
+    'UPDATE sessions s SET last_seen_at = now() FROM users u WHERE s.token_hash = $1 AND s.expires_at > now() AND u.id = s.user_id AND u.status = \'activa\' RETURNING s.id, s.user_id, s.csrf_token, u.email',
     [S.sha256(raw)]);
   return r.rows[0] || null;
 }
@@ -72,7 +38,8 @@ async function validTx(body, userId) {
   const concept = S.cleanText(body.concept, 60);
   const cents = S.toCents(body.amount);
   const date = S.cleanDate(body.date);
-  const catId = Number.isInteger(body.categoryId) ? body.categoryId : parseInt(body.categoryId, 10);
+  const catId = Number.isInteger(body.categoryId) ? body.categoryId : (/^\d{1,9}$/.test(String(body.categoryId)) ? Number(body.categoryId) : NaN);
+  if (!Number.isInteger(catId)) return { error: 'La categoría no es válida.' };
   if (!kind) return { error: 'Elige si es un ingreso o un gasto.' };
   if (!concept) return { error: 'Escribe un concepto (hasta 60 caracteres).' };
   if (!cents) return { error: 'El importe debe ser un número mayor que 0 (máximo dos decimales).' };
@@ -91,7 +58,23 @@ async function handle(req, res, pathname) {
   const mutating = method !== 'GET' && method !== 'HEAD';
   if (mutating && !sameOrigin(req)) return fail(res, 403, 'Petición no permitida.');
 
+  if (pathname.startsWith('/api/admin/')) return admin.handle(req, res, pathname);
+
   // --- públicas ---
+  if (pathname === '/api/content' && method === 'GET') {
+    const type = new URL(req.url, 'http://x').searchParams.get('type');
+    if (!['articulo', 'recurso', 'faq'].includes(type)) return fail(res, 400, 'Tipo no válido.');
+    const r = await db.query("SELECT id, title, summary, body, url, to_char(updated_at, 'YYYY-MM-DD') AS updated FROM content_items WHERE type = $1 AND status = 'publicado' ORDER BY updated_at DESC LIMIT 50", [type]);
+    return json(res, 200, { items: r.rows });
+  }
+  if (pathname === '/api/usage' && method === 'POST') {
+    const body = await readBody(req);
+    const metric = { calculadora: 'uso_calculadora', registro_local: 'uso_registro_local' }[body.tool];
+    if (!metric) return fail(res, 400, 'Herramienta no válida.');
+    if (admin.throttleUsage(clientIp(req))) return json(res, 202, { ok: true });
+    await admin.count(metric);
+    return json(res, 202, { ok: true });
+  }
   if (pathname === '/api/auth/register' && method === 'POST') {
     const body = await readBody(req);
     const email = S.cleanEmail(body.email);
@@ -105,6 +88,8 @@ async function handle(req, res, pathname) {
     const pwHash = await S.hashPassword(body.password);
     const r = await db.query('INSERT INTO users (email, password_hash) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING RETURNING id', [email, pwHash]);
     if (!r.rows.length) return fail(res, 409, 'No se ha podido crear la cuenta con ese email. Si ya tienes una, inicia sesión.');
+    await db.query('UPDATE users SET last_login_at = now() WHERE id = $1', [r.rows[0].id]);
+    await admin.count('registros');
     const csrf = await createSession(res, r.rows[0].id);
     return json(res, 201, { email, csrf });
   }
@@ -118,10 +103,13 @@ async function handle(req, res, pathname) {
     if ((emailKey && await S.tooManyAttempts([emailKey], 5, 15)) || await S.tooManyAttempts([ipKey], 30, 15)) {
       return fail(res, 429, 'Demasiados intentos fallidos. Espera 15 minutos o recupera tu contraseña.');
     }
-    const r = email ? await db.query('SELECT id, password_hash FROM users WHERE email = $1', [email]) : { rows: [] };
+    const r = email ? await db.query('SELECT id, password_hash, status FROM users WHERE email = $1', [email]) : { rows: [] };
     const ok = r.rows.length ? await S.verifyPassword(r.rows[0].password_hash, pw) : (await S.burnTime(pw), false);
     if (!ok) { await S.recordAttempt(keys); return fail(res, 401, 'Email o contraseña incorrectos.'); }
     if (emailKey) await S.clearAttempts([emailKey]);
+    if (r.rows[0].status !== 'activa') return fail(res, 403, 'Esta cuenta está desactivada. Escríbenos desde la página de contacto si crees que es un error.');
+    await db.query('UPDATE users SET last_login_at = now() WHERE id = $1', [r.rows[0].id]);
+    await admin.count('inicios_sesion');
     const csrf = await createSession(res, r.rows[0].id);
     return json(res, 200, { email, csrf });
   }
@@ -199,6 +187,7 @@ async function handle(req, res, pathname) {
     const n = await db.query('SELECT count(*)::int AS n FROM transactions WHERE user_id = $1', [uid]);
     if (n.rows[0].n >= 20000) return fail(res, 400, 'Has alcanzado el máximo de movimientos guardados.');
     const r = await db.query('INSERT INTO transactions (user_id, kind, category_id, concept, amount_cents, occurred_on) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id', [uid, v.kind, v.catId, v.concept, v.cents, v.date]);
+    await admin.count('movimientos_creados');
     const row = await db.query(TX_SELECT + ' AND t.id = $2', [uid, r.rows[0].id]);
     return json(res, 201, { transaction: txRow(row.rows[0]) });
   }
@@ -223,15 +212,29 @@ async function handle(req, res, pathname) {
     const user = await db.query("SELECT email, to_char(created_at, 'YYYY-MM-DD\"T\"HH24:MI:SSOF') AS created_at FROM users WHERE id = $1", [uid]);
     const tx = (await db.query(TX_SELECT + ' ORDER BY t.occurred_on, t.created_at', [uid])).rows.map(txRow);
     const day = new Date().toISOString().slice(0, 10);
+    await admin.count('exportaciones');
     if (format === 'csv') {
       const lines = [['fecha', 'tipo', 'categoria', 'concepto', 'importe'].join(';')]
         .concat(tx.map((t) => [t.date, t.kind, t.category, t.concept, t.amount.toFixed(2).replace('.', ',')].map(csvEscape).join(';')));
-      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="finance-ai-movimientos-${day}.csv"` });
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="finzora-movimientos-${day}.csv"` });
       return res.end('﻿' + lines.join('\r\n'));
     }
     const data = { exportedAt: new Date().toISOString(), account: { email: user.rows[0].email, createdAt: user.rows[0].created_at }, transactions: tx.map(({ categoryId, ...t }) => t) };
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="finance-ai-datos-${day}.json"` });
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="finzora-datos-${day}.json"` });
     return res.end(JSON.stringify(data, null, 2));
+  }
+
+  if (pathname === '/api/privacy-requests' && method === 'POST') {
+    const body = await readBody(req);
+    const type = ['exportacion', 'eliminacion', 'otra'].includes(body.type) ? body.type : null;
+    if (!type) return fail(res, 400, 'Elige un tipo de solicitud.');
+    const message = body.message ? S.cleanText(body.message, 1000) : null;
+    if (body.message && !message) return fail(res, 400, 'El mensaje no puede superar 1000 caracteres.');
+    const open = await db.query("SELECT count(*)::int AS n FROM privacy_requests WHERE user_id = $1 AND status IN ('pendiente','en_curso')", [uid]);
+    if (open.rows[0].n >= 3) return fail(res, 429, 'Ya tienes solicitudes abiertas. Te responderemos lo antes posible.');
+    await db.query('INSERT INTO privacy_requests (user_id, email, type, message) VALUES ($1, $2, $3, $4)', [uid, sess.email, type, message]);
+    await admin.count('solicitudes_privacidad');
+    return json(res, 201, { ok: true });
   }
 
   if (pathname === '/api/account' && method === 'DELETE') {
@@ -240,6 +243,7 @@ async function handle(req, res, pathname) {
     if (!u.rows.length || !(await S.verifyPassword(u.rows[0].password_hash, String(body.password || '').slice(0, 200)))) {
       return fail(res, 401, 'La contraseña no es correcta.');
     }
+    await admin.count('cuentas_eliminadas');
     await db.query('DELETE FROM users WHERE id = $1', [uid]); // en cascada: sesiones, movimientos, categorías propias y enlaces de recuperación
     setSessionCookie(res, '', 0);
     return json(res, 200, { ok: true });
@@ -253,6 +257,7 @@ async function apiHandler(req, res, pathname) {
   catch (e) {
     if (e.status) return fail(res, e.status, e.status === 413 ? 'Los datos enviados son demasiado grandes.' : 'Los datos enviados no son válidos.');
     console.error('[api] error interno', e.code || e.name || 'desconocido'); // sin datos del usuario
+    admin.logError(routeLabel(req.method, pathname), e.code || e.name || 'desconocido');
     if (!res.headersSent) fail(res, 500, 'Ha ocurrido un error. Inténtalo de nuevo en un momento.');
   }
 }
@@ -264,6 +269,7 @@ async function cleanup() {
     await db.query('DELETE FROM sessions WHERE expires_at < now()');
     await db.query("DELETE FROM auth_attempts WHERE created_at < now() - interval '1 day'");
     await db.query("DELETE FROM password_resets WHERE expires_at < now() - interval '1 day' OR used_at IS NOT NULL");
+    await admin.cleanup();
   } catch (e) { console.error('[db] limpieza fallida', e.code || ''); }
 }
 
