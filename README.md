@@ -23,6 +23,14 @@ Producción: https://finzora.up.railway.app
 - Exportar todos los datos en CSV o JSON.
 - Eliminar la cuenta y todos sus datos al momento.
 
+**Panel de administración** (`/panel-admin.html`):
+
+- **Resumen:** usuarios registrados y activos, nuevos registros, movimientos guardados, uso de las herramientas (contadores agregados) y errores recientes, con gráficos no identificables.
+- **Usuarios:** búsqueda, fecha de alta, estado y último acceso. Permite activar o desactivar cuentas, cambiar el rol (usuario o editor), exportar los datos de una cuenta y borrar sus movimientos o la cuenta entera escribiendo su email para confirmar. Nunca muestra contraseñas ni importes.
+- **Contenido:** artículos, recursos y preguntas frecuentes con borradores, autor, fechas e historial. Lo publicado aparece en Recursos.
+- **Privacidad:** solicitudes de exportación o eliminación (las envían los usuarios desde su panel o se registran a mano), su gestión y qué datos se conservan.
+- **Sistema:** estado de la base de datos y del servidor, versión, migraciones, últimos errores técnicos, últimos accesos y auditoría.
+
 No hay pagos ni plan Pro activo: la página Pro solo anuncia ideas futuras.
 
 ## Seguridad
@@ -46,6 +54,20 @@ No hay pagos ni plan Pro activo: la página Pro solo anuncia ideas futuras.
 - Los errores son genéricos y los logs no incluyen datos personales ni financieros.
 - CSP estricta (solo recursos propios y ningún script en línea), además de `X-Frame-Options` y `Referrer-Policy`.
 - Exportación CSV protegida contra inyección de fórmulas.
+- Todas las consultas SQL son parametrizadas. `npm test` falla si alguna consulta se construye con texto de la petición.
+
+### Seguridad del panel de administración
+
+- **Protección en el servidor:** todo se comprueba en el servidor. La página no contiene datos; cada petición a `/api/admin/*` exige una sesión de administración válida y sin ella responde 401.
+- **Usuario `Admin`:** su contraseña es la variable secreta `ADMIN_PASSWORD` de Railway.
+  - Al arrancar se convierte en un hash Argon2id en memoria y se borra de las variables del proceso.
+  - Si falta o es débil (menos de 12 caracteres o una contraseña típica), el acceso queda bloqueado y se muestra un error de configuración.
+- **Editores:** usuarios con rol `editor` pueden entrar con su email y su contraseña, pero solo a la sección Contenido. Un usuario normal recibe el mismo mensaje que con datos incorrectos.
+- **Sesiones:** cookie propia `__Host-fa_admin` (`HttpOnly`, `Secure`, `SameSite=Strict`). Caduca a las 8 horas o tras 30 minutos sin actividad y se puede cerrar.
+- **CSRF y fuerza bruta:** token CSRF y comprobación de `Origin` en cada acción. Máximo 5 intentos fallidos por IP y 10 por usuario cada 15 minutos.
+- **Confirmación:** borrar una cuenta o sus datos exige escribir el email exacto; borrar contenido pide confirmación.
+- **Auditoría:** accesos, intentos fallidos y acciones quedan registrados sin contraseñas y con la IP cifrada con un hash.
+- **Índices y caché:** el panel se sirve con `noindex` y sin caché.
 
 ## Estructura de la base de datos
 
@@ -59,7 +81,16 @@ La migración `migrations/001_init.sql` crea estas tablas:
 | `transactions` | `id` (uuid), `user_id`, `kind` (ingreso/gasto), `category_id`, `concept`, `amount_cents`, `occurred_on`, `created_at`, `updated_at` |
 | `password_resets` | `token_hash`, `user_id`, `expires_at` (1 h), `used_at` |
 | `auth_attempts` | `key_hash` y `created_at`, para limitar intentos (se borran a las 24 h) |
+| `roles` | `usuario`, `editor` y `admin` (este último reservado a la cuenta Admin) |
+| `admin_sessions` | sesiones de administración: hash del token, CSRF, quién y con qué rol, caducidad |
+| `content_items` | artículos, recursos y preguntas frecuentes: tipo, título, resumen, texto, enlace, estado (borrador o publicado), autor y fechas |
+| `privacy_requests` | solicitudes de exportación o eliminación: email, tipo, mensaje, estado, nota interna y quién la cerró |
+| `audit_log` | quién, qué acción, sobre qué, detalles, hash de la IP y fecha (1 año) |
+| `error_log` | ruta y código de cada error técnico (90 días) |
+| `usage_daily` | contadores diarios agregados de uso (sin identificar a nadie) |
 | `schema_migrations` | migraciones aplicadas |
+
+Migraciones: `001_init.sql` (cuentas, sesiones, categorías y movimientos) y `002_admin.sql` (roles; estado, rol y último acceso en `users`; administración, contenido, privacidad, auditoría, errores y uso).
 
 Borrar un usuario borra en cascada sus sesiones, movimientos y enlaces de recuperación. Las migraciones se aplican solas al arrancar (con bloqueo para que no se apliquen dos veces). También puedes aplicarlas con `npm run migrate`. Una limpieza horaria elimina sesiones caducadas, intentos antiguos y enlaces de recuperación usados.
 
@@ -88,6 +119,7 @@ Ninguna variable contiene valores en el código. Consulta `.env.example`.
 | Variable | Obligatoria | Para qué |
 |---|---|---|
 | `DATABASE_URL` | Para las cuentas | Conexión a PostgreSQL. En Railway: `${{Postgres.DATABASE_URL}}` |
+| `ADMIN_PASSWORD` | Para el panel | Contraseña del usuario `Admin`. Secreta: solo en Railway, nunca en el código. Mínimo 12 caracteres |
 | `PORT` | No | Railway la define automáticamente |
 | `APP_URL` | Recomendable | URL pública para los enlaces de recuperación |
 | `SMTP_URL` | No | Servidor de correo para recuperar contraseñas. Sin ella, no se envían correos |
@@ -103,6 +135,7 @@ Ninguna variable contiene valores en el código. Consulta `.env.example`.
 3. En el servicio web, abre **Variables** y añade:
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (es una referencia: Railway pone el valor, que no se copia en ningún sitio).
    - `APP_URL` = la URL pública del servicio.
+   - `ADMIN_PASSWORD` = una contraseña larga y única para el panel de administración. Escríbela tú directamente en Railway: no la pongas en GitHub, en el código ni en mensajes.
    - Si quieres recuperación por email, añade también `SMTP_URL` y `MAIL_FROM`.
 4. En **Settings → Networking**, genera un dominio público.
 5. Despliega. Al arrancar se aplican las migraciones y `/health` responde `ok` cuando la base de datos está conectada.
@@ -116,11 +149,15 @@ public/            web estática (HTML generado, CSS y JS sin dependencias exter
   js/app.js        utilidades del cliente (API con CSRF, avisos, animación de cifras)
   js/auth.js       registro, inicio de sesión y recuperación
   js/panel.js      panel de la cuenta
+  js/admin.js      panel de administración (solo interfaz: los permisos se comprueban en el servidor)
+  js/contenido.js  contenido publicado en Recursos
 src/
   db.js            conexión a PostgreSQL (solo desde DATABASE_URL)
   migrate.js       migraciones versionadas
   security.js      hash de contraseñas, validación y límites de intentos
   api.js           rutas /api
+  admin.js         rutas /api/admin (acceso, permisos y acciones del panel)
+  http.js          utilidades HTTP compartidas
   mailer.js        correo opcional
 migrations/        SQL versionado
 server.js          servidor HTTP con cabeceras de seguridad

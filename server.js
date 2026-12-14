@@ -54,7 +54,9 @@ function serveFile(res, filePath, status = 200) {
       body = data.toString('utf8').split(PLACEHOLDER_EMAIL).join(CONTACT_EMAIL);
     }
     const cache = ext === '.html' ? 'no-cache' : 'public, max-age=3600';
-    send(res, status, body, type, { 'Cache-Control': cache });
+    // El panel de administración no se indexa ni se guarda en caché.
+    const extra = path.basename(filePath) === 'panel-admin.html' ? { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } : { 'Cache-Control': cache };
+    send(res, status, body, type, extra);
   });
 }
 
