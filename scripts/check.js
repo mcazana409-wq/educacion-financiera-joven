@@ -16,7 +16,7 @@ const fail = (msg) => { failures++; console.error('✗ ' + msg); };
 const ok = (msg) => console.log('✓ ' + msg);
 
 const pages = fs.readdirSync(PUBLIC).filter((f) => f.endsWith('.html'));
-const required = ['index.html', 'conceptos.html', 'registro.html', 'calculadora.html', 'recursos.html', 'contacto.html', 'privacidad.html', 'aviso-legal.html', 'pro.html'];
+const required = ['index.html', 'conceptos.html', 'registro.html', 'calculadora.html', 'recursos.html', 'contacto.html', 'privacidad.html', 'aviso-legal.html', 'pro.html', 'entrar.html', 'crear-cuenta.html', 'recuperar.html', 'restablecer.html', 'panel.html'];
 required.forEach((p) => { if (!pages.includes(p)) fail(`Falta la página ${p}`); });
 
 pages.forEach((p) => {
@@ -24,6 +24,7 @@ pages.forEach((p) => {
   if (!html.includes(DISCLAIMER)) fail(`${p}: no contiene el aviso legal completo`);
   if (!html.includes('privacidad.html')) fail(`${p}: no enlaza a la política de privacidad`);
   if (/<(script|link)[^>]+(src|href)="https?:\/\//i.test(html)) fail(`${p}: carga recursos externos`);
+  if (/pasta\s*clara/i.test(html)) fail(`${p}: contiene el nombre antiguo`);
   // Comprueba que los recursos locales existen
   for (const m of html.matchAll(/(?:src|href)="((?:css|js|img)\/[^"]+)"/g)) {
     const file = m[1].split('?')[0];
@@ -44,7 +45,7 @@ const SECRET_PATTERNS = [
 ];
 function walk(dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (['node_modules', '.git'].includes(e.name)) continue;
+    if (['node_modules', '.git', '.env'].includes(e.name)) continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out); else out.push(p);
   }
