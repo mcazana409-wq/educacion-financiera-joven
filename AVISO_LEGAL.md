@@ -9,7 +9,8 @@ Esta web ofrece información educativa y general sobre finanzas personales. No c
 - No ofrece asesoramiento personalizado ni recomienda productos, entidades o plataformas.
 - No promete ni garantiza ganancias ni resultados económicos.
 - No incluye testimonios, rentabilidades, licencias ni certificaciones.
-- No recoge datos personales: las herramientas guardan la información solo en el navegador del usuario (`localStorage`).
+- Las herramientas sin cuenta guardan la información solo en el navegador del usuario (`localStorage`).
+- La cuenta es opcional (mínimo 14 años) y guarda solo el email, la contraseña cifrada con Argon2id y los movimientos que anote el usuario, que puede exportar o borrar en cualquier momento. Sin analítica, publicidad ni cookies de seguimiento.
 - No implementa pagos. El plan Pro es solo una página “Próximamente”.
 
 ## Ejemplos numéricos

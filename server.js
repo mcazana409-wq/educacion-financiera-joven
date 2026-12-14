@@ -7,6 +7,10 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+const { apiHandler, cleanup } = require('./src/api');
+const { migrate } = require('./src/migrate');
+const db = require('./src/db');
+
 const PORT = parseInt(process.env.PORT, 10) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const ROOT = path.join(__dirname, 'public');
@@ -63,6 +67,10 @@ function notFound(res) {
 }
 
 const server = http.createServer((req, res) => {
+  if (req.url.startsWith('/api/')) {
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
+    return apiHandler(req, res, new URL(req.url, 'http://localhost').pathname);
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return send(res, 405, 'Método no permitido', 'text/plain; charset=utf-8', { Allow: 'GET, HEAD' });
   }
@@ -74,7 +82,10 @@ const server = http.createServer((req, res) => {
     return send(res, 400, 'Petición no válida', 'text/plain; charset=utf-8');
   }
 
-  if (pathname === '/health') return send(res, 200, 'ok', 'text/plain; charset=utf-8');
+  if (pathname === '/health') {
+    if (!db.enabled) return send(res, 200, 'ok (sin base de datos)', 'text/plain; charset=utf-8');
+    return db.query('SELECT 1').then(() => send(res, 200, 'ok', 'text/plain; charset=utf-8'), () => send(res, 503, 'base de datos no disponible', 'text/plain; charset=utf-8'));
+  }
   if (pathname.endsWith('/')) pathname += 'index.html';
 
   // Evita salir de /public (path traversal)
@@ -92,7 +103,18 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Pasta Clara escuchando en http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+async function start() {
+  if (db.enabled) {
+    const r = await migrate();
+    console.log(r.applied.length ? 'Migraciones aplicadas: ' + r.applied.join(', ') : 'Base de datos al día.');
+    setInterval(cleanup, 60 * 60 * 1000).unref();
+    cleanup();
+  } else {
+    console.warn('DATABASE_URL no está definida: la web funciona, pero las cuentas estarán desactivadas.');
+  }
+  server.listen(PORT, HOST, () => {
+  console.log(`Finance AI escuchando en http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   if (CONTACT_EMAIL && !EMAIL_OK) console.warn('CONTACT_EMAIL no parece un email válido; se mantiene la dirección de ejemplo.');
-});
+  });
+}
+start().catch((e) => { console.error('No se pudo arrancar:', e.code || e.message); process.exit(1); });
