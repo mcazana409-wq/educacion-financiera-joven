@@ -2,6 +2,10 @@
 (function () {
   'use strict';
 
+  // Marca que hay JavaScript: solo entonces se ocultan los elementos que entran con animación.
+  document.documentElement.classList.add('js');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   // Almacenamiento local seguro: si el navegador lo bloquea, las herramientas
   // siguen funcionando en memoria durante la visita.
   const memory = {};
@@ -37,20 +41,57 @@
     return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : NaN;
   };
 
+  // Animaciones al entrar en pantalla: aparecer, rellenar barras y contar números (una sola vez).
+  const nf = new Intl.NumberFormat('es-ES');
+  function countUp(el) {
+    const target = parseFloat(el.getAttribute('data-count'));
+    if (!Number.isFinite(target) || reduce) return;
+    const start = performance.now(), dur = 1100;
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = nf.format(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function activate(root) {
+    root.classList.add('in');
+    const targets = [root].concat(Array.from(root.querySelectorAll('[data-fill], .mini-bars, .ring, [data-count]')));
+    targets.forEach((el) => {
+      if (el.hasAttribute && el.hasAttribute('data-fill')) el.classList.add('filled');
+      if (el.classList.contains('mini-bars') || el.classList.contains('ring')) el.classList.add('filled');
+      if (el.hasAttribute && el.hasAttribute('data-count') && !el.dataset.done) { el.dataset.done = '1'; countUp(el); }
+    });
+  }
+  function setupReveal() {
+    const items = Array.from(document.querySelectorAll('.reveal'));
+    // Elementos animables que no están dentro de un .reveal
+    document.querySelectorAll('[data-fill], .mini-bars, .ring').forEach((el) => { if (!el.closest('.reveal')) items.push(el); });
+    if (reduce || !('IntersectionObserver' in window)) { items.forEach(activate); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { activate(en.target); io.unobserve(en.target); } });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    items.forEach((el) => io.observe(el));
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    setupReveal();
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.getElementById('menu');
     if (toggle && nav) {
       toggle.addEventListener('click', () => {
         const open = nav.classList.toggle('open');
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.textContent = open ? 'Cerrar' : 'Menú';
+        toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      });
+      nav.addEventListener('click', (e) => {
+        if (e.target.closest('a')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && nav.classList.contains('open')) {
           nav.classList.remove('open');
           toggle.setAttribute('aria-expanded', 'false');
-          toggle.textContent = 'Menú';
+          toggle.setAttribute('aria-label', 'Abrir menú');
           toggle.focus();
         }
       });
