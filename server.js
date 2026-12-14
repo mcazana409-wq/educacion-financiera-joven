@@ -113,7 +113,7 @@ async function start() {
     console.warn('DATABASE_URL no está definida: la web funciona, pero las cuentas estarán desactivadas.');
   }
   server.listen(PORT, HOST, () => {
-  console.log(`Finance AI escuchando en http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
+  console.log(`Finzora escuchando en http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   if (CONTACT_EMAIL && !EMAIL_OK) console.warn('CONTACT_EMAIL no parece un email válido; se mantiene la dirección de ejemplo.');
   });
 }

@@ -1,10 +1,10 @@
-# Finance AI · educación financiera para jóvenes
+# FINZORA · educación financiera para jóvenes
 
 Web educativa y gratuita sobre finanzas personales para gente joven en España: conceptos básicos, herramientas que funcionan sin registro y una cuenta opcional para guardar tus ingresos y gastos.
 
 > **Aviso:** Esta web ofrece información educativa y general sobre finanzas personales. No constituye asesoramiento financiero, jurídico, fiscal ni de inversión. No recomendamos comprar, vender o contratar ningún producto financiero. Las decisiones económicas corresponden exclusivamente al usuario. Si necesitas asesoramiento personalizado, consulta con un profesional autorizado.
 
-Producción: https://educacion-financiera-joven-production.up.railway.app
+Producción: https://finzora.up.railway.app
 
 ## Funciones
 

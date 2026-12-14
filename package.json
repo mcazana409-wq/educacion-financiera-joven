@@ -1,7 +1,7 @@
 {
   "name": "educacion-financiera-joven",
   "version": "1.0.0",
-  "description": "Finance AI: web educativa de finanzas personales para jóvenes en España, con cuentas opcionales y PostgreSQL.",
+  "description": "Finzora: web educativa de finanzas personales para jóvenes en España, con cuentas opcionales y PostgreSQL.",
   "main": "server.js",
   "private": true,
   "scripts": {
