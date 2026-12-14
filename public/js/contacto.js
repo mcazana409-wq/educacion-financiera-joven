@@ -16,7 +16,7 @@
         status.className = 'msg warn'; status.textContent = 'Escribe un mensaje antes de continuar.'; status.hidden = false;
         return;
       }
-      const url = `mailto:${to}?subject=${encodeURIComponent('[Pasta Clara] ' + subject)}&body=${encodeURIComponent(body)}`;
+      const url = `mailto:${to}?subject=${encodeURIComponent('[Finance AI] ' + subject)}&body=${encodeURIComponent(body)}`;
       status.className = 'msg info';
       status.textContent = 'Abriendo tu aplicación de correo… Si no se abre, escribe directamente a ' + to + '.';
       status.hidden = false;

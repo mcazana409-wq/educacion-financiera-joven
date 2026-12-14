@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const KEY = 'pastaclara.calculadora.v1';
+  const KEY = 'financeai.calculadora.v1';
   const $ = (id) => document.getElementById(id);
   const num = (el) => {
     const v = window.PCParse(el.value);

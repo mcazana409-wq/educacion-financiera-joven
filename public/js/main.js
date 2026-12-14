@@ -74,8 +74,23 @@
     items.forEach((el) => io.observe(el));
   }
 
+  // Profundidad suave al mover el ratón sobre una tarjeta (solo con ratón y sin movimiento reducido).
+  function setupTilt() {
+    if (reduce || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    document.querySelectorAll('.tilt').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.setProperty('--ry', (x * 5).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+      });
+      el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     setupReveal();
+    setupTilt();
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.getElementById('menu');
     if (toggle && nav) {

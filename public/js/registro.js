@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const KEY = 'pastaclara.registro.v1';
+  const KEY = 'financeai.registro.v1';
   const CATS = {
     gasto: ['Vivienda', 'Comida', 'Transporte', 'Ocio', 'Suscripciones', 'Ropa', 'Estudios', 'Salud', 'Regalos', 'Otros'],
     ingreso: ['Nómina', 'Beca', 'Paga', 'Trabajo puntual', 'Venta', 'Otros']
@@ -57,10 +57,10 @@
       if (e.type === 'ingreso') inc += e.amount;
       else { out += e.amount; byCat[e.cat] = (byCat[e.cat] || 0) + e.amount; }
     });
-    $('s-in').textContent = window.PCFormat(inc);
-    $('s-out').textContent = window.PCFormat(out);
+    tween($('s-in'), inc);
+    tween($('s-out'), out);
     const bal = $('s-bal');
-    bal.textContent = window.PCFormat(inc - out);
+    tween(bal, inc - out);
     bal.style.color = inc - out < 0 ? 'var(--coral)' : 'var(--ink)';
 
     const body = $('entries-body');
@@ -102,6 +102,21 @@
       row.querySelector('.name').textContent = cat;
       bars.appendChild(row);
     });
+  }
+
+  // Las cifras cambian con una transición corta en lugar de saltar.
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tween(el, to) {
+    const from = parseFloat(el.dataset.v || '0');
+    el.dataset.v = String(to);
+    if (reduceMotion || from === to) { el.textContent = window.PCFormat(to); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = window.PCFormat(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   function exportCsv() {
