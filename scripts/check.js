@@ -24,7 +24,7 @@ pages.forEach((p) => {
   if (!html.includes(DISCLAIMER)) fail(`${p}: no contiene el aviso legal completo`);
   if (!html.includes('privacidad.html')) fail(`${p}: no enlaza a la política de privacidad`);
   if (/<(script|link)[^>]+(src|href)="https?:\/\//i.test(html)) fail(`${p}: carga recursos externos`);
-  if (/pasta\s*clara/i.test(html)) fail(`${p}: contiene el nombre antiguo`);
+  if (/pasta\s*clara|finance\s*ai/i.test(html)) fail(`${p}: contiene el nombre antiguo`);
   // Comprueba que los recursos locales existen
   for (const m of html.matchAll(/(?:src|href)="((?:css|js|img)\/[^"]+)"/g)) {
     const file = m[1].split('?')[0];
