@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto · Pasta Clara</title>
+  <meta name="description" content="Escríbenos para sugerencias o errores. Sin formularios que guarden tus datos.">
+  <meta name="theme-color" content="#fbf8f2">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+  <script src="js/contacto.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="edu-banner" role="note">
+    📚 Contenido <strong>educativo y general</strong>. No es asesoramiento financiero. <a href="aviso-legal.html">Más info</a>
+  </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">€</span> Pasta Clara</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menú</button>
+      <nav class="main-nav" id="menu" aria-label="Principal">
+        <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="conceptos.html">Conceptos</a></li>
+        <li><a href="registro.html">Registro</a></li>
+        <li><a href="calculadora.html">Calculadora</a></li>
+        <li><a href="recursos.html">Recursos</a></li>
+        <li><a href="pro.html">Plan Pro</a></li>
+        <li><a href="contacto.html" aria-current="page">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="page-head">
+      <div class="narrow">
+        <span class="eyebrow">Hablemos</span>
+        <h1>Contacto</h1>
+        <p class="lead">¿Has visto un error, un enlace roto o tienes una idea para un tema? Escríbenos.</p>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="narrow">
+        <div class="card">
+          <p>Esta web <strong>no guarda mensajes en ningún servidor</strong>. El formulario solo prepara un correo en tu propia aplicación de email; tú decides si lo envías.</p>
+          <form id="contact-form" novalidate>
+            <div class="field"><label for="m-subject">Asunto</label>
+              <select id="m-subject">
+                <option>Sugerencia de tema</option>
+                <option>He encontrado un error</option>
+                <option>Enlace roto</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="field" style="margin-top:14px"><label for="m-body">Mensaje</label>
+              <textarea id="m-body" rows="6" maxlength="2000" placeholder="Cuéntanos (no incluyas datos personales ni financieros)."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit" style="margin-top:14px">Preparar correo</button>
+            <p class="msg info" id="contact-status" hidden></p>
+          </form>
+          <p class="privacy-note" style="margin-top:16px"><span aria-hidden="true">✉️</span> Dirección de contacto: <a id="contact-email" href="mailto:contacto@example.com">contacto@example.com</a></p>
+        </div>
+        <div class="notice" style="margin-top:18px" role="note">
+          <span class="ico" aria-hidden="true">⚠️</span>
+          <p>No respondemos consultas sobre tu caso concreto ni recomendamos productos. Para asesoramiento personalizado, consulta con un profesional autorizado.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="container">
+        <div class="notice" role="note">
+          <span class="ico" aria-hidden="true">ℹ️</span>
+          <p>Esta web ofrece información educativa y general sobre finanzas personales. No constituye asesoramiento financiero, jurídico, fiscal ni de inversión. No recomendamos comprar, vender o contratar ningún producto financiero. Las decisiones económicas corresponden exclusivamente al usuario. Si necesitas asesoramiento personalizado, consulta con un profesional autorizado.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" style="color:#fff"><span class="brand-mark" aria-hidden="true">€</span> Pasta Clara</a>
+          <p style="margin-top:12px">Educación financiera básica, clara y gratuita para gente joven en España.</p>
+        </div>
+        <div>
+          <h3>Aprende</h3>
+          <ul>
+            <li><a href="conceptos.html">Conceptos básicos</a></li>
+            <li><a href="registro.html">Registro de ingresos y gastos</a></li>
+            <li><a href="calculadora.html">Calculadora de presupuesto</a></li>
+            <li><a href="recursos.html">Recursos gratuitos</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="aviso-legal.html">Aviso legal</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal-small"><strong>Aviso:</strong> Esta web ofrece información educativa y general sobre finanzas personales. No constituye asesoramiento financiero, jurídico, fiscal ni de inversión. No recomendamos comprar, vender o contratar ningún producto financiero. Las decisiones económicas corresponden exclusivamente al usuario. Si necesitas asesoramiento personalizado, consulta con un profesional autorizado.</p>
+    </div>
+  </footer>
+</body>
+</html>

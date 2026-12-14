@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de presupuesto · Pasta Clara</title>
+  <meta name="description" content="Reparte tu ingreso mensual entre necesidades, deseos y ahorro y comprueba si tus gastos fijos encajan.">
+  <meta name="theme-color" content="#fbf8f2">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/main.js" defer></script>
+  <script src="js/calculadora.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="edu-banner" role="note">
+    📚 Contenido <strong>educativo y general</strong>. No es asesoramiento financiero. <a href="aviso-legal.html">Más info</a>
+  </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">€</span> Pasta Clara</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menú</button>
+      <nav class="main-nav" id="menu" aria-label="Principal">
+        <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="conceptos.html">Conceptos</a></li>
+        <li><a href="registro.html">Registro</a></li>
+        <li><a href="calculadora.html" aria-current="page">Calculadora</a></li>
+        <li><a href="recursos.html">Recursos</a></li>
+        <li><a href="pro.html">Plan Pro</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="page-head">
+      <div class="container">
+        <span class="eyebrow">Herramienta</span>
+        <h1>Calculadora de presupuesto</h1>
+        <p class="lead">Mete tu ingreso mensual y reparte en porcentajes. Viene con un reparto de ejemplo (50/30/20) que puedes cambiar como quieras.</p>
+        <p class="privacy-note"><span aria-hidden="true">🔒</span> Los cálculos se hacen en tu navegador. Tus cifras se guardan solo aquí (localStorage) para que no tengas que repetirlas.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container calc-grid">
+        <form class="card" id="calc-form" novalidate>
+          <div class="field">
+            <label for="c-income">Ingreso mensual neto (€)</label>
+            <input type="text" id="c-income" inputmode="decimal" autocomplete="off" placeholder="Ej.: 900">
+            <span class="hint">Lo que te entra de verdad: nómina, beca, paga, trabajos puntuales…</span>
+          </div>
+          <div class="field" style="margin-top:14px">
+            <label for="c-fixed">Tus gastos fijos actuales (€ al mes)</label>
+            <input type="text" id="c-fixed" inputmode="decimal" autocomplete="off" placeholder="Ej.: 420">
+            <span class="hint">Alquiler, transporte, móvil, suscripciones… Opcional.</span>
+          </div>
+          <h3 style="margin-top:22px">Reparto (%)</h3>
+          <div class="field">
+            <label for="r-needs">🏠 Necesidades</label>
+            <div class="split-row"><input type="range" id="r-needs" min="0" max="100" value="50" aria-describedby="o-needs"><output id="o-needs">50 %</output></div>
+          </div>
+          <div class="field">
+            <label for="r-wants">🎉 Deseos</label>
+            <div class="split-row"><input type="range" id="r-wants" min="0" max="100" value="30" aria-describedby="o-wants"><output id="o-wants">30 %</output></div>
+          </div>
+          <div class="field">
+            <label for="r-save">🐷 Ahorro e imprevistos</label>
+            <div class="split-row"><input type="range" id="r-save" min="0" max="100" value="20" aria-describedby="o-save"><output id="o-save">20 %</output></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button type="button" class="btn btn-secondary btn-small" data-preset="50,30,20">50/30/20</button>
+            <button type="button" class="btn btn-secondary btn-small" data-preset="60,25,15">60/25/15</button>
+            <button type="button" class="btn btn-secondary btn-small" data-preset="70,20,10">70/20/10</button>
+            <button type="button" class="btn btn-ghost btn-small" id="c-reset">Borrar mis cifras</button>
+          </div>
+        </form>
+
+        <div class="card" aria-live="polite">
+          <h2 style="font-size:1.3rem">Tu plan mensual</h2>
+          <div class="split-visual" aria-hidden="true">
+            <span id="v-needs" style="background:var(--sky)"></span>
+            <span id="v-wants" style="background:var(--sun)"></span>
+            <span id="v-save" style="background:var(--mint)"></span>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><span><i class="dot" style="background:var(--sky)"></i>Necesidades</span><strong id="a-needs">—</strong></div>
+            <div class="legend-row"><span><i class="dot" style="background:var(--sun)"></i>Deseos</span><strong id="a-wants">—</strong></div>
+            <div class="legend-row"><span><i class="dot" style="background:var(--mint)"></i>Ahorro e imprevistos</span><strong id="a-save">—</strong></div>
+          </div>
+          <div id="c-msgs"></div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+          <h3>¿Cuánto tardaría en reunir…?</h3>
+          <div class="field">
+            <label for="c-goal">Un objetivo de (€)</label>
+            <input type="text" id="c-goal" inputmode="decimal" autocomplete="off" placeholder="Ej.: 600">
+          </div>
+          <p class="result-big" id="c-months" style="margin-top:10px">—</p>
+          <p class="hint" style="font-size:.85rem;color:var(--muted)">Cálculo aproximado: objetivo ÷ cantidad mensual de ahorro, sin intereses ni imprevistos. Es solo orientativo.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section-tight">
+      <div class="container">
+        <div class="notice" role="note">
+          <span class="ico" aria-hidden="true">ℹ️</span>
+          <p>Esta web ofrece información educativa y general sobre finanzas personales. No constituye asesoramiento financiero, jurídico, fiscal ni de inversión. No recomendamos comprar, vender o contratar ningún producto financiero. Las decisiones económicas corresponden exclusivamente al usuario. Si necesitas asesoramiento personalizado, consulta con un profesional autorizado.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html" style="color:#fff"><span class="brand-mark" aria-hidden="true">€</span> Pasta Clara</a>
+          <p style="margin-top:12px">Educación financiera básica, clara y gratuita para gente joven en España.</p>
+        </div>
+        <div>
+          <h3>Aprende</h3>
+          <ul>
+            <li><a href="conceptos.html">Conceptos básicos</a></li>
+            <li><a href="registro.html">Registro de ingresos y gastos</a></li>
+            <li><a href="calculadora.html">Calculadora de presupuesto</a></li>
+            <li><a href="recursos.html">Recursos gratuitos</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="aviso-legal.html">Aviso legal</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal-small"><strong>Aviso:</strong> Esta web ofrece información educativa y general sobre finanzas personales. No constituye asesoramiento financiero, jurídico, fiscal ni de inversión. No recomendamos comprar, vender o contratar ningún producto financiero. Las decisiones económicas corresponden exclusivamente al usuario. Si necesitas asesoramiento personalizado, consulta con un profesional autorizado.</p>
+    </div>
+  </footer>
+</body>
+</html>
