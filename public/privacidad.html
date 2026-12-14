@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Política de privacidad · Pasta Clara</title>
-  <meta name="description" content="Qué datos tratamos (casi ninguno) y cómo se guardan.">
+  <title>Política de privacidad · Finance AI</title>
+  <meta name="description" content="Qué datos guardamos, para qué, durante cuánto tiempo y cómo exportarlos o borrarlos.">
   <meta name="theme-color" content="#0a1224">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css?v=2">
-  <script src="js/main.js?v=2" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <script src="js/main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -17,7 +17,7 @@
   </div>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">€</span> Pasta Clara</a>
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">F</span> Finance AI</a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
       <nav class="main-nav" id="menu" aria-label="Principal">
         <ul>
@@ -28,6 +28,7 @@
         <li><a href="recursos.html">Recursos</a></li>
         <li><a href="pro.html">Plan Pro</a></li>
         <li><a href="contacto.html">Contacto</a></li>
+          <li class="nav-account"><a class="nav-cta" href="panel.html">Mi cuenta</a></li>
         </ul>
       </nav>
     </div>
@@ -38,7 +39,7 @@
       <div class="narrow">
         <span class="eyebrow">Legal</span>
         <h1>Política de privacidad</h1>
-        <p class="lead">Resumen: no pedimos cuenta, no usamos cookies de seguimiento ni analítica, y lo que escribes en las herramientas se queda en tu navegador.</p>
+        <p class="lead">Resumen: las herramientas funcionan sin cuenta y guardan los datos solo en tu navegador. Si creas una cuenta, guardamos lo mínimo para que funcione y puedes exportarlo o borrarlo cuando quieras. No usamos analítica, publicidad ni cookies de seguimiento.</p>
       </div>
     </section>
     <section class="section-tight">
@@ -46,29 +47,61 @@
         <p><em>Última actualización: diciembre de 2026.</em></p>
 
         <h2>1. Responsable</h2>
-        <p>El responsable de esta web es su titular, identificado en el <a href="aviso-legal.html">Aviso legal</a>. Contacto: ver la página de <a href="contacto.html">Contacto</a>.</p>
+        <p>El responsable del tratamiento es el titular de esta web, identificado en el <a href="aviso-legal.html">Aviso legal</a>. Contacto: ver la página de <a href="contacto.html">Contacto</a>.</p>
 
         <h2>2. Qué datos tratamos</h2>
         <ul>
-          <li><strong>Herramientas (registro y calculadora):</strong> las cifras y conceptos que introduces se guardan únicamente en el almacenamiento local (<code>localStorage</code>) de tu navegador. No se envían a ningún servidor y nosotros no podemos verlos.</li>
-          <li><strong>Contacto:</strong> el formulario no envía nada; solo abre tu aplicación de correo con un borrador. Si decides enviarlo, recibiremos tu dirección de email y el contenido del mensaje, que usaremos solo para responderte.</li>
-          <li><strong>Registros técnicos del servidor:</strong> el proveedor de alojamiento puede registrar de forma automática datos técnicos (como la dirección IP y la fecha de acceso) por motivos de seguridad y funcionamiento.</li>
+          <li><strong>Sin cuenta (registro local y calculadora):</strong> lo que escribes se guarda únicamente en el almacenamiento local (<code>localStorage</code>) de tu navegador. No llega a nuestro servidor.</li>
+          <li><strong>Si creas una cuenta:</strong> tu email, tu contraseña guardada como <em>hash</em> Argon2id (nunca en texto plano) y los movimientos que anotes: tipo, categoría, concepto, importe y fecha. No pedimos nombre, teléfono, DNI, IBAN ni datos bancarios, y te pedimos que no los escribas en los conceptos.</li>
+          <li><strong>Sesión:</strong> al iniciar sesión guardamos un identificador aleatorio de sesión (en la base de datos solo su <em>hash</em>), un token anti-CSRF y las fechas de inicio, último uso y caducidad.</li>
+          <li><strong>Seguridad:</strong> para frenar intentos de acceso por fuerza bruta registramos los intentos fallidos asociados a un <em>hash</em> del email o de la dirección IP, no al dato en claro.</li>
+          <li><strong>Recuperación de contraseña:</strong> si la pides, guardamos un <em>hash</em> de un enlace de un solo uso que caduca en 1 hora.</li>
+          <li><strong>Contacto:</strong> el formulario no envía nada; abre tu aplicación de correo. Si nos escribes, recibimos tu email y tu mensaje.</li>
+          <li><strong>Registros técnicos:</strong> el proveedor de alojamiento puede registrar datos técnicos (como la IP y la hora de acceso) por seguridad y funcionamiento.</li>
         </ul>
 
-        <h2>3. Cookies</h2>
-        <p>Esta web no utiliza cookies propias ni de terceros con fines analíticos o publicitarios, ni carga fuentes, scripts o servicios externos. El almacenamiento local de las herramientas es necesario para que funcionen y lo controlas tú.</p>
+        <h2>3. Para qué los usamos</h2>
+        <ul>
+          <li>Crear y mantener tu cuenta, iniciar sesión y mostrarte solo tus propios movimientos.</li>
+          <li>Proteger la web y tu cuenta (sesiones, límites de intentos, recuperación de contraseña).</li>
+          <li>Responder a tus mensajes.</li>
+        </ul>
+        <p>No vendemos ni cedemos tus datos, no los usamos para publicidad ni para elaborar perfiles, y no tomamos decisiones automatizadas sobre ti.</p>
 
-        <h2>4. Cómo borrar tus datos</h2>
-        <p>Usa el botón “Borrar todos mis datos” del registro o “Borrar mis cifras” de la calculadora, o borra los datos de este sitio desde la configuración de tu navegador.</p>
+        <h2>4. Base legal</h2>
+        <p>La prestación del servicio que solicitas al crear la cuenta (art. 6.1.b RGPD) y el interés legítimo en mantener la seguridad de la web (art. 6.1.f RGPD). Para crear una cuenta debes tener al menos 14 años (art. 7 LOPDGDD).</p>
 
-        <h2>5. Base legal y conservación</h2>
-        <p>Los mensajes de contacto se tratan para atender tu solicitud (art. 6.1.b y 6.1.f del RGPD) y se conservan el tiempo necesario para responder. No se ceden a terceros salvo obligación legal.</p>
+        <h2>5. Cuánto tiempo los conservamos</h2>
+        <ul>
+          <li><strong>Cuenta y movimientos:</strong> mientras mantengas la cuenta. Al eliminarla se borran de inmediato la cuenta, los movimientos, las sesiones y los enlaces de recuperación.</li>
+          <li><strong>Sesiones:</strong> caducan a los 14 días o al cerrar sesión.</li>
+          <li><strong>Intentos de acceso:</strong> se borran automáticamente a las 24 horas.</li>
+          <li><strong>Enlaces de recuperación:</strong> caducan en 1 hora y se eliminan tras usarse o caducar.</li>
+          <li><strong>Copias de seguridad del proveedor:</strong> si existen, se sobrescriben según su ciclo habitual.</li>
+        </ul>
 
-        <h2>6. Tus derechos</h2>
-        <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a la dirección de contacto. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
+        <h2>6. Cómo exportar o eliminar tus datos</h2>
+        <ul>
+          <li><strong>Exportar:</strong> en <a href="panel.html">Mi cuenta</a> puedes descargar todos tus movimientos en CSV o en JSON (este incluye también el email y la fecha de alta).</li>
+          <li><strong>Editar o borrar movimientos:</strong> desde la lista de movimientos del panel.</li>
+          <li><strong>Eliminar la cuenta:</strong> en el panel, sección «Eliminar mi cuenta». Se borra todo al momento.</li>
+          <li><strong>Datos locales:</strong> usa «Borrar todos mis datos» en el registro local o borra los datos del sitio en tu navegador.</li>
+        </ul>
 
-        <h2>7. Cambios futuros</h2>
-        <p>Si en el futuro se añaden cuentas de usuario, sincronización o pagos (por ejemplo, un plan Pro), se hará con un sistema seguro, pidiendo tu consentimiento cuando corresponda y actualizando esta política antes de activarlo.</p>
+        <h2>7. Cookies y almacenamiento</h2>
+        <p>Si inicias sesión usamos una única cookie técnica de sesión, necesaria para que la cuenta funcione (<code>HttpOnly</code>, <code>Secure</code> y <code>SameSite=Lax</code>). No usamos cookies de analítica ni de publicidad, ni cargamos fuentes, scripts o servicios de terceros. El almacenamiento local de las herramientas sin cuenta lo controlas tú.</p>
+
+        <h2>8. Proveedores</h2>
+        <p>La web y la base de datos están alojadas en Railway (Railway Corporation), que actúa como encargado del tratamiento; los datos se alojan en su región de Europa occidental. Si se activa el envío de correos de recuperación, el proveedor de correo que se configure también actuará como encargado. Si algún proveedor implica transferencias fuera del Espacio Económico Europeo, se realizan con las garantías que prevé el RGPD (como las cláusulas contractuales tipo).</p>
+
+        <h2>9. Seguridad</h2>
+        <p>Contraseñas con Argon2id, sesiones con tokens aleatorios guardados como <em>hash</em>, protección CSRF, límites de intentos, cabeceras de seguridad y conexión cifrada (HTTPS). Cada consulta a la base de datos se limita a los datos del usuario que ha iniciado sesión.</p>
+
+        <h2>10. Tus derechos</h2>
+        <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad desde el panel o escribiendo a la dirección de contacto. También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es/" target="_blank" rel="noopener noreferrer">aepd.es</a>).</p>
+
+        <h2>11. Cambios</h2>
+        <p>Si cambiamos qué datos tratamos (por ejemplo, si algún día se añade un plan de pago), actualizaremos esta política antes de aplicarlo.</p>
       </div>
     </section>
     <section class="section-tight">
@@ -85,9 +118,9 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">€</span> Pasta Clara</a>
+          <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">F</span> Finance AI</a>
           <p style="margin-top:14px">Educación financiera básica, clara y gratuita para gente joven en España.</p>
-          <div class="pills" style="margin-top:14px"><span class="pill mint">Gratis</span><span class="pill">Sin registro</span><span class="pill sky">En tu navegador</span></div>
+          <div class="pills" style="margin-top:14px"><span class="pill mint">Gratis</span><span class="pill">Cuenta opcional</span><span class="pill sky">Sin anuncios</span></div>
         </div>
         <div>
           <h3>Aprende</h3>
@@ -104,6 +137,7 @@
             <li><a href="aviso-legal.html">Aviso legal</a></li>
             <li><a href="privacidad.html">Política de privacidad</a></li>
             <li><a href="contacto.html">Contacto</a></li>
+            <li><a href="panel.html">Mi cuenta</a></li>
           </ul>
         </div>
       </div>

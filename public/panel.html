@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi panel · Finance AI</title>
+  <meta name="description" content="Tu panel de ingresos y gastos.">
+  <meta name="theme-color" content="#0a1224">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <script src="js/main.js?v=3" defer></script>
+  <script src="js/app.js?v=3" defer></script>
+  <script src="js/panel.js?v=3" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <div class="edu-banner" role="note">
+    Contenido <strong>educativo y general</strong>. No es asesoramiento financiero. <a href="aviso-legal.html">Más info</a>
+  </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">F</span> Finance AI</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      <nav class="main-nav" id="menu" aria-label="Principal">
+        <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="conceptos.html">Conceptos</a></li>
+        <li><a href="registro.html">Registro</a></li>
+        <li><a href="calculadora.html">Calculadora</a></li>
+        <li><a href="recursos.html">Recursos</a></li>
+        <li><a href="pro.html">Plan Pro</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+          <li class="nav-account"><a class="nav-cta" href="panel.html" aria-current="page">Mi cuenta</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div id="app" hidden>
+    <section class="container">
+      <div class="panel-head">
+        <div><p class="hello">Sesión iniciada como <span id="who"></span></p><h1>Tu mes</h1></div>
+        <div class="month-nav" aria-label="Cambiar de mes"><button id="prev" type="button" aria-label="Mes anterior"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="month-label" aria-live="polite"></span><button id="next" type="button" aria-label="Mes siguiente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      </div>
+      <div class="summary" aria-live="polite">
+        <div class="sum-card inc"><div class="k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 10 11l4 4 6-6M15 9h5v5"/></svg>Ingresos</div><div class="v" id="s-in">0,00 €</div></div>
+        <div class="sum-card exp"><div class="k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l6 6 4-4 6 6M15 15h5v-5"/></svg>Gastos</div><div class="v" id="s-out">0,00 €</div></div>
+        <div class="sum-card bal"><div class="k"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M16 14h.01"/></svg>Balance</div><div class="v" id="s-bal">0,00 €</div></div>
+      </div>
+      <div class="panel-grid">
+        <div class="panel-card">
+          <div class="head"><h2>Movimientos</h2><button class="btn btn-secondary btn-small" type="button" data-add><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Añadir</button></div>
+          <div id="loading" aria-label="Cargando"><div class="skeleton" style="height:56px;margin-bottom:8px"></div><div class="skeleton" style="height:56px;margin-bottom:8px"></div><div class="skeleton" style="height:56px"></div></div>
+          <ul class="tx-list" id="tx-list" hidden></ul>
+          <div class="empty-state" id="empty" hidden><svg class="art" viewBox="0 0 120 90" aria-hidden="true"><rect x="18" y="14" width="84" height="62" rx="14" fill="none" stroke="#7cb4ff" stroke-width="3"/><path d="M34 36h40M34 50h26" stroke="#9aa8bc" stroke-width="3" stroke-linecap="round"/><circle cx="92" cy="66" r="16" fill="#3ddba6"/><path d="M92 58v16M84 66h16" stroke="#0a2a20" stroke-width="3.5" stroke-linecap="round"/></svg><h3>Todavía no hay movimientos este mes</h3><p>Apunta tu primer ingreso o gasto. Tarda menos de diez segundos.</p><button class="btn btn-primary" type="button" data-add><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Añadir movimiento</button></div>
+        </div>
+        <div style="display:grid;gap:18px">
+          <div class="panel-card"><div class="head"><h2>Gastos por categoría</h2></div><div class="cat-chart" id="cat-chart"></div></div>
+          <div class="panel-card">
+            <div class="head"><h2>Tus datos</h2></div>
+            <p style="color:var(--ink-2)">Descarga todos tus movimientos cuando quieras.</p>
+            <div class="account-actions"><a class="btn btn-secondary btn-small" href="/api/export?format=csv" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> CSV</a><a class="btn btn-secondary btn-small" href="/api/export?format=json" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> JSON</a><button class="btn btn-secondary btn-small" type="button" id="logout"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg> Cerrar sesión</button></div>
+          </div>
+          <details class="panel-card">
+            <summary style="cursor:pointer;font-weight:750">Eliminar mi cuenta</summary>
+            <form id="delete-form" novalidate style="display:grid;gap:12px;margin-top:14px">
+              <p style="color:var(--ink-2);margin:0">Se borrarán al momento tu cuenta y todos tus movimientos. No se puede deshacer. Si quieres, exporta antes tus datos.</p>
+              <div class="field"><label for="d-pass">Tu contraseña</label><input type="password" id="d-pass" name="password" autocomplete="current-password" required></div>
+              <div class="field"><label for="d-confirm">Escribe ELIMINAR para confirmar</label><input type="text" id="d-confirm" name="confirmText" autocomplete="off" required></div>
+              <p class="form-msg" role="alert" hidden></p>
+              <button class="btn btn-ghost" type="submit">Eliminar cuenta y datos</button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </section>
+    <button class="fab" type="button" data-add aria-label="Añadir movimiento"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Añadir</button>
+    <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+      <div class="grab" aria-hidden="true"></div>
+      <form id="tx-form" novalidate>
+        <h2 id="sheet-title">Nuevo movimiento</h2>
+        <div class="seg wide" role="radiogroup" aria-label="Tipo"><input type="radio" name="kind" id="k-out" value="gasto" checked><label for="k-out">− Gasto</label><input type="radio" name="kind" id="k-in" value="ingreso"><label for="k-in">+ Ingreso</label></div>
+        <div class="field"><label for="f-amount">Importe (€)</label><input class="amount-input" type="text" id="f-amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="0,00" required></div>
+        <div class="field"><span class="label" id="cat-label">Categoría</span><div class="chips" id="f-cats" role="radiogroup" aria-labelledby="cat-label"></div></div>
+        <div class="field"><label for="f-concept">Concepto</label><input type="text" id="f-concept" name="concept" maxlength="60" autocomplete="off" placeholder="Ej.: abono transporte" required></div>
+        <div class="field"><label for="f-date">Fecha</label><input type="date" id="f-date" name="date" required></div>
+        <p class="form-msg" id="tx-msg" role="alert" hidden></p>
+        <div class="sheet-actions"><button class="btn btn-secondary" type="button" id="tx-cancel">Cancelar</button><button class="btn btn-primary" type="submit" id="tx-save">Guardar</button></div>
+      </form>
+    </dialog>
+    </div>
+    <noscript><section class="auth-wrap"><div class="auth-card"><h1>Activa JavaScript</h1><p>El panel necesita JavaScript para funcionar.</p></div></section></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">F</span> Finance AI</a>
+          <p style="margin-top:14px">Educación financiera básica, clara y gratuita para gente joven en España.</p>
+          <div class="pills" style="margin-top:14px"><span class="pill mint">Gratis</span><span class="pill">Cuenta opcional</span><span class="pill sky">Sin anuncios</span></div>
+        </div>
+        <div>
+          <h3>Aprende</h3>
+          <ul>
+            <li><a href="conceptos.html">Conceptos básicos</a></li>
+            <li><a href="registro.html">Registro de ingresos y gastos</a></li>
+            <li><a href="calculadora.html">Calculadora de presupuesto</a></li>
+            <li><a href="recursos.html">Recursos gratuitos</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="aviso-legal.html">Aviso legal</a></li>
+            <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+            <li><a href="panel.html">Mi cuenta</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="legal-small"><strong>Aviso:</strong> Esta web ofrece información educativa y general sobre finanzas personales. No constituye asesoramiento financiero, jurídico, fiscal ni de inversión. No recomendamos comprar, vender o contratar ningún producto financiero. Las decisiones económicas corresponden exclusivamente al usuario. Si necesitas asesoramiento personalizado, consulta con un profesional autorizado.</p>
+    </div>
+  </footer>
+</body>
+</html>
