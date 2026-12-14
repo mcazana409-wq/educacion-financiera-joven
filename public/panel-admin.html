@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#eef3fb">
+  <title>Administración · FINZORA</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/admin.css?v=2">
+  <script src="js/admin.js?v=2" defer></script>
+</head>
+<body>
+  <!-- La página no contiene datos: todo llega desde /api/admin/*, que exige una sesión de administración válida. -->
+
+  <!-- ===== Acceso ===== -->
+  <main id="login-view" class="login-wrap">
+    <form id="login-form" class="glass login-card" novalidate>
+      <div class="brand"><span class="mark" aria-hidden="true">F</span><span>FINZORA <small>Admin</small></span></div>
+      <h1>Acceso de administración</h1>
+      <p class="muted">Solo para la cuenta <strong>Admin</strong> y para editores autorizados.</p>
+      <div id="config-msg" class="alert err" role="alert" hidden></div>
+      <label class="field"><span>Usuario</span><input name="username" autocomplete="username" required maxlength="254" placeholder="Admin"></label>
+      <label class="field"><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+      <p class="form-msg alert" role="alert" hidden></p>
+      <button class="btn primary" type="submit">Entrar</button>
+      <a class="back" href="index.html">← Volver a la web</a>
+      <a class="back" href="privacidad.html">Política de privacidad</a>
+    </form>
+  </main>
+
+  <!-- ===== Panel ===== -->
+  <div id="shell" class="shell" hidden>
+    <header class="topbar">
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="sidebar"><span></span><span></span><span></span></button>
+      <div class="brand"><span class="mark" aria-hidden="true">F</span><span>FINZORA <small>Admin</small></span></div>
+    </header>
+    <div class="scrim" id="scrim" hidden></div>
+    <aside class="sidebar" id="sidebar" aria-label="Secciones">
+      <div class="brand"><span class="mark" aria-hidden="true">F</span><span>FINZORA <small>Admin</small></span></div>
+      <nav>
+        <button type="button" data-section="resumen" data-admin>Resumen</button>
+        <button type="button" data-section="usuarios" data-admin>Usuarios</button>
+        <button type="button" data-section="contenido">Contenido</button>
+        <button type="button" data-section="privacidad" data-admin>Privacidad</button>
+        <button type="button" data-section="sistema" data-admin>Sistema</button>
+      </nav>
+      <div class="who"><span id="who"></span><span class="role" id="who-role"></span></div>
+      <button class="btn ghost" id="logout" type="button">Cerrar sesión</button>
+    </aside>
+
+    <main class="content" id="main" tabindex="-1">
+      <!-- Resumen -->
+      <section id="sec-resumen" class="section" hidden>
+        <div class="sec-head"><div><p class="eyebrow">Resumen</p><h1>Cómo va FINZORA</h1></div><button class="btn ghost small" type="button" data-reload>Actualizar</button></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid2">
+          <div class="glass card"><h2>Nuevos registros · últimos 14 días</h2><div class="bars" id="reg-chart"></div></div>
+          <div class="glass card"><h2>Uso de las herramientas · 30 días</h2><div id="usage-list" class="hbars"></div><p class="muted tiny">Contadores agregados por día. No identifican a nadie.</p></div>
+        </div>
+        <div class="glass card"><h2>Errores recientes</h2><div id="ov-errors"></div></div>
+      </section>
+
+      <!-- Usuarios -->
+      <section id="sec-usuarios" class="section" hidden>
+        <div class="sec-head"><div><p class="eyebrow">Usuarios</p><h1>Cuentas registradas</h1></div></div>
+        <form class="glass toolbar" id="user-search" role="search">
+          <input type="search" name="q" placeholder="Buscar por email" maxlength="100" aria-label="Buscar por email">
+          <button class="btn primary small" type="submit">Buscar</button>
+        </form>
+        <p class="muted tiny">No se muestran contraseñas ni importes. El número de movimientos es solo un recuento.</p>
+        <div id="user-list" class="list"></div>
+        <div class="pager"><button class="btn ghost small" type="button" id="u-prev">Anterior</button><span id="u-page" class="muted"></span><button class="btn ghost small" type="button" id="u-next">Siguiente</button></div>
+      </section>
+
+      <!-- Contenido -->
+      <section id="sec-contenido" class="section" hidden>
+        <div class="sec-head"><div><p class="eyebrow">Contenido</p><h1>Artículos, recursos y preguntas</h1></div><button class="btn primary small" type="button" id="c-new">+ Nuevo</button></div>
+        <div class="tabs" role="tablist" aria-label="Tipo de contenido">
+          <button type="button" role="tab" data-ctype="" aria-selected="true">Todo</button>
+          <button type="button" role="tab" data-ctype="articulo" aria-selected="false">Artículos</button>
+          <button type="button" role="tab" data-ctype="recurso" aria-selected="false">Recursos</button>
+          <button type="button" role="tab" data-ctype="faq" aria-selected="false">Preguntas frecuentes</button>
+        </div>
+        <div id="content-list" class="list"></div>
+        <div class="glass card"><h2>Historial de cambios</h2><div id="content-audit"></div></div>
+      </section>
+
+      <!-- Privacidad -->
+      <section id="sec-privacidad" class="section" hidden>
+        <div class="sec-head"><div><p class="eyebrow">Privacidad</p><h1>Solicitudes y datos guardados</h1></div></div>
+        <div class="tabs" role="tablist" aria-label="Estado">
+          <button type="button" role="tab" data-pstatus="" aria-selected="true">Todas</button>
+          <button type="button" role="tab" data-pstatus="pendiente" aria-selected="false">Pendientes</button>
+          <button type="button" role="tab" data-pstatus="en_curso" aria-selected="false">En curso</button>
+          <button type="button" role="tab" data-pstatus="completada" aria-selected="false">Completadas</button>
+        </div>
+        <div id="privacy-list" class="list"></div>
+        <div class="grid2">
+          <form class="glass card form" id="privacy-new" novalidate>
+            <h2>Registrar una solicitud recibida</h2>
+            <p class="muted tiny">Para peticiones que lleguen por correo.</p>
+            <label class="field"><span>Email de la persona</span><input name="email" type="email" required maxlength="254"></label>
+            <label class="field"><span>Tipo</span><select name="type"><option value="exportacion">Exportación de datos</option><option value="eliminacion">Eliminación de datos</option><option value="otra">Otra</option></select></label>
+            <label class="field"><span>Detalle (opcional)</span><textarea name="message" rows="3" maxlength="1000"></textarea></label>
+            <p class="form-msg alert" role="alert" hidden></p>
+            <button class="btn primary small" type="submit">Registrar</button>
+          </form>
+          <div class="glass card">
+            <h2>Qué datos se conservan</h2>
+            <div id="inventory"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sistema -->
+      <section id="sec-sistema" class="section" hidden>
+        <div class="sec-head"><div><p class="eyebrow">Sistema</p><h1>Estado técnico</h1></div><button class="btn ghost small" type="button" data-reload>Actualizar</button></div>
+        <div class="kpis" id="sys-kpis"></div>
+        <div class="grid2">
+          <div class="glass card"><h2>Últimos errores técnicos</h2><div id="sys-errors"></div></div>
+          <div class="glass card"><h2>Últimos accesos administrativos</h2><div id="sys-access"></div></div>
+        </div>
+        <div class="grid2">
+          <div class="glass card"><h2>Migraciones aplicadas</h2><div id="sys-migrations"></div></div>
+          <div class="glass card"><h2>Auditoría completa</h2><div id="sys-audit" class="scroll"></div></div>
+        </div>
+      </section>
+
+      <footer class="foot muted tiny">FINZORA · Panel interno. Esta web ofrece información educativa y general sobre finanzas personales. No constituye asesoramiento financiero, jurídico, fiscal ni de inversión. No recomendamos comprar, vender o contratar ningún producto financiero. Las decisiones económicas corresponden exclusivamente al usuario. Si necesitas asesoramiento personalizado, consulta con un profesional autorizado. <a href="privacidad.html">Política de privacidad</a>.</footer>
+    </main>
+  </div>
+
+  <!-- Editor de contenido -->
+  <dialog id="c-dialog" class="dialog">
+    <form id="c-form" class="form" novalidate>
+      <h2 id="c-title">Nuevo contenido</h2>
+      <label class="field"><span>Tipo</span><select name="type"><option value="articulo">Artículo</option><option value="recurso">Recurso</option><option value="faq">Pregunta frecuente</option></select></label>
+      <label class="field"><span>Título o pregunta</span><input name="title" required maxlength="140"></label>
+      <label class="field"><span>Resumen (opcional)</span><input name="summary" maxlength="300"></label>
+      <label class="field"><span>Texto o respuesta</span><textarea name="body" rows="8" maxlength="20000"></textarea></label>
+      <label class="field"><span>Enlace (opcional, https://)</span><input name="url" type="url" maxlength="500" placeholder="https://"></label>
+      <p class="muted tiny">Se guarda como texto: no se admite HTML. No prometas rentabilidades ni recomiendes productos.</p>
+      <p class="form-msg alert" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" data-close>Cancelar</button>
+        <button class="btn ghost" type="submit" value="borrador">Guardar borrador</button>
+        <button class="btn primary" type="submit" value="publicado">Publicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmación -->
+  <dialog id="confirm" class="dialog small">
+    <form id="confirm-form" class="form" novalidate>
+      <h2 id="confirm-title">¿Seguro?</h2>
+      <p id="confirm-text"></p>
+      <label class="field" id="confirm-field" hidden><span id="confirm-label"></span><input id="confirm-input" autocomplete="off"></label>
+      <p class="form-msg alert" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn ghost" type="button" data-close>Cancelar</button>
+        <button class="btn danger" type="submit" id="confirm-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript><p class="login-wrap">El panel de administración necesita JavaScript.</p></noscript>
+</body>
+</html>

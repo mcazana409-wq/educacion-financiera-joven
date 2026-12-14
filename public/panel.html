@@ -7,10 +7,10 @@
   <meta name="description" content="Tu panel de ingresos y gastos.">
   <meta name="theme-color" content="#0a1224">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css?v=4">
-  <script src="js/main.js?v=4" defer></script>
-  <script src="js/app.js?v=4" defer></script>
-  <script src="js/panel.js?v=4" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=5">
+  <script src="js/main.js?v=5" defer></script>
+  <script src="js/app.js?v=5" defer></script>
+  <script src="js/panel.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -62,6 +62,16 @@
             <p style="color:var(--ink-2)">Descarga todos tus movimientos cuando quieras.</p>
             <div class="account-actions"><a class="btn btn-secondary btn-small" href="/api/export?format=csv" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> CSV</a><a class="btn btn-secondary btn-small" href="/api/export?format=json" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> JSON</a><button class="btn btn-secondary btn-small" type="button" id="logout"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg> Cerrar sesión</button></div>
           </div>
+          <details class="panel-card">
+            <summary style="cursor:pointer;font-weight:750">Solicitud de privacidad</summary>
+            <form id="privacy-form" novalidate style="display:grid;gap:12px;margin-top:14px">
+              <p style="color:var(--ink-2);margin:0">Puedes exportar y borrar tus datos tú mismo arriba. Si necesitas algo más (por ejemplo, una copia firmada o una duda sobre tus datos), envíanos una solicitud.</p>
+              <div class="field"><label for="p-type">Tipo</label><select id="p-type" name="type"><option value="exportacion">Acceso o exportación de mis datos</option><option value="eliminacion">Eliminación de mis datos</option><option value="otra">Otra consulta de privacidad</option></select></div>
+              <div class="field"><label for="p-msg">Detalle (opcional)</label><textarea id="p-msg" name="message" rows="3" maxlength="1000"></textarea></div>
+              <p class="form-msg" role="alert" hidden></p>
+              <button class="btn btn-secondary" type="submit">Enviar solicitud</button>
+            </form>
+          </details>
           <details class="panel-card">
             <summary style="cursor:pointer;font-weight:750">Eliminar mi cuenta</summary>
             <form id="delete-form" novalidate style="display:grid;gap:12px;margin-top:14px">

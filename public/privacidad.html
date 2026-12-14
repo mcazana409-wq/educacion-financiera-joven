@@ -7,8 +7,8 @@
   <meta name="description" content="Qué datos guardamos, para qué, durante cuánto tiempo y cómo exportarlos o borrarlos.">
   <meta name="theme-color" content="#0a1224">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css?v=4">
-  <script src="js/main.js?v=4" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=5">
+  <script src="js/main.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -56,6 +56,10 @@
           <li><strong>Sesión:</strong> al iniciar sesión guardamos un identificador aleatorio de sesión (en la base de datos solo su <em>hash</em>), un token anti-CSRF y las fechas de inicio, último uso y caducidad.</li>
           <li><strong>Seguridad:</strong> para frenar intentos de acceso por fuerza bruta registramos los intentos fallidos asociados a un <em>hash</em> del email o de la dirección IP, no al dato en claro.</li>
           <li><strong>Recuperación de contraseña:</strong> si la pides, guardamos un <em>hash</em> de un enlace de un solo uso que caduca en 1 hora.</li>
+          <li><strong>Solicitudes de privacidad:</strong> si envías una desde tu panel (o nos escribes y la registramos), guardamos tu email, el tipo de solicitud, tu mensaje y cómo se resolvió.</li>
+          <li><strong>Estado de la cuenta y rol:</strong> si la cuenta está activa o desactivada, la fecha del último inicio de sesión y si tiene permiso de editor de contenido.</li>
+          <li><strong>Uso agregado:</strong> contamos cuántas veces al día se usan la calculadora, el registro sin cuenta, los registros, las exportaciones, etc. Son totales por día: no se asocian a ninguna persona, IP ni cookie.</li>
+          <li><strong>Errores técnicos:</strong> solo la ruta y el código del error, sin datos tuyos.</li>
           <li><strong>Contacto:</strong> el formulario no envía nada; abre tu aplicación de correo. Si nos escribes, recibimos tu email y tu mensaje.</li>
           <li><strong>Registros técnicos:</strong> el proveedor de alojamiento puede registrar datos técnicos (como la IP y la hora de acceso) por seguridad y funcionamiento.</li>
         </ul>
@@ -64,7 +68,8 @@
         <ul>
           <li>Crear y mantener tu cuenta, iniciar sesión y mostrarte solo tus propios movimientos.</li>
           <li>Proteger la web y tu cuenta (sesiones, límites de intentos, recuperación de contraseña).</li>
-          <li>Responder a tus mensajes.</li>
+          <li>Responder a tus mensajes y atender tus solicitudes de privacidad.</li>
+          <li>Administrar la web: ver cifras globales no identificables, gestionar cuentas (activarlas, desactivarlas o eliminarlas cuando corresponda), publicar contenido educativo y detectar errores. Todas las acciones de administración quedan registradas en una auditoría.</li>
         </ul>
         <p>No vendemos ni cedemos tus datos, no los usamos para publicidad ni para elaborar perfiles, y no tomamos decisiones automatizadas sobre ti.</p>
 
@@ -77,6 +82,9 @@
           <li><strong>Sesiones:</strong> caducan a los 14 días o al cerrar sesión.</li>
           <li><strong>Intentos de acceso:</strong> se borran automáticamente a las 24 horas.</li>
           <li><strong>Enlaces de recuperación:</strong> caducan en 1 hora y se eliminan tras usarse o caducar.</li>
+          <li><strong>Solicitudes de privacidad:</strong> el tiempo necesario para acreditar que se atendieron.</li>
+          <li><strong>Registro de auditoría</strong> (acciones de administración, sin contraseñas y con la IP cifrada con un hash): 1 año.</li>
+          <li><strong>Errores técnicos:</strong> 90 días. <strong>Contadores de uso agregados:</strong> hasta 400 días.</li>
           <li><strong>Copias de seguridad del proveedor:</strong> si existen, se sobrescriben según su ciclo habitual.</li>
         </ul>
 
@@ -85,11 +93,12 @@
           <li><strong>Exportar:</strong> en <a href="panel.html">Mi cuenta</a> puedes descargar todos tus movimientos en CSV o en JSON (este incluye también el email y la fecha de alta).</li>
           <li><strong>Editar o borrar movimientos:</strong> desde la lista de movimientos del panel.</li>
           <li><strong>Eliminar la cuenta:</strong> en el panel, sección «Eliminar mi cuenta». Se borra todo al momento.</li>
+          <li><strong>Otras peticiones:</strong> en el panel, sección «Solicitud de privacidad», o escribiéndonos desde Contacto.</li>
           <li><strong>Datos locales:</strong> usa «Borrar todos mis datos» en el registro local o borra los datos del sitio en tu navegador.</li>
         </ul>
 
         <h2>7. Cookies y almacenamiento</h2>
-        <p>Si inicias sesión usamos una única cookie técnica de sesión, necesaria para que la cuenta funcione (<code>HttpOnly</code>, <code>Secure</code> y <code>SameSite=Lax</code>). No usamos cookies de analítica ni de publicidad, ni cargamos fuentes, scripts o servicios de terceros. El almacenamiento local de las herramientas sin cuenta lo controlas tú.</p>
+        <p>Si inicias sesión usamos una única cookie técnica de sesión, necesaria para que la cuenta funcione (<code>HttpOnly</code>, <code>Secure</code> y <code>SameSite=Lax</code>). Las personas que administran la web usan además una cookie técnica propia del panel de administración, que caduca a las 8 horas o tras 30 minutos sin actividad. No usamos cookies de analítica ni de publicidad, ni cargamos fuentes, scripts o servicios de terceros. El almacenamiento local de las herramientas sin cuenta lo controlas tú.</p>
 
         <h2>8. Proveedores</h2>
         <p>La web y la base de datos están alojadas en Railway (Railway Corporation), que actúa como encargado del tratamiento; los datos se alojan en su región de Europa occidental. Si se activa el envío de correos de recuperación, el proveedor de correo que se configure también actuará como encargado. Si algún proveedor implica transferencias fuera del Espacio Económico Europeo, se realizan con las garantías que prevé el RGPD (como las cláusulas contractuales tipo).</p>
