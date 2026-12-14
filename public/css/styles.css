@@ -577,3 +577,15 @@ dialog.sheet::backdrop { background: rgba(3, 7, 16, .6); backdrop-filter: blur(3
 /* Panel: en escritorio ya hay botón «Añadir» en la lista; en móvil se deja hueco para el botón flotante */
 @media (min-width: 900px) { .fab { display: none; } }
 @media (max-width: 899px) { #app > section { padding-bottom: 96px; } .toasts { bottom: calc(96px + env(safe-area-inset-bottom)); } }
+
+/* Contenido publicado desde la administración (Recursos) */
+.cms-wrap { display: grid; gap: 28px; }
+.cms-block { display: grid; gap: 14px; }
+.cms-title { font-size: 1.4rem; margin: 0; }
+.cms-item h3 { margin: 0 0 8px; font-size: 1.12rem; }
+.cms-item p, .cms-faq p { margin: 0 0 10px; color: var(--ink-2); white-space: pre-line; }
+.cms-summary { font-weight: 600; color: var(--ink) !important; }
+.cms-date { font-size: .82rem; color: var(--muted) !important; margin: 6px 0 0 !important; }
+.cms-link { font-weight: 700; }
+.cms-faq summary { cursor: pointer; font-weight: 750; }
+.cms-faq[open] summary { margin-bottom: 10px; }
