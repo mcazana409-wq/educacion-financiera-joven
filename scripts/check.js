@@ -16,8 +16,21 @@ const fail = (msg) => { failures++; console.error('✗ ' + msg); };
 const ok = (msg) => console.log('✓ ' + msg);
 
 const pages = fs.readdirSync(PUBLIC).filter((f) => f.endsWith('.html'));
-const required = ['index.html', 'conceptos.html', 'registro.html', 'calculadora.html', 'recursos.html', 'contacto.html', 'privacidad.html', 'aviso-legal.html', 'pro.html', 'entrar.html', 'crear-cuenta.html', 'recuperar.html', 'restablecer.html', 'panel.html'];
+const required = ['index.html', 'conceptos.html', 'registro.html', 'calculadora.html', 'recursos.html', 'contacto.html', 'privacidad.html', 'aviso-legal.html', 'pro.html', 'entrar.html', 'crear-cuenta.html', 'recuperar.html', 'restablecer.html', 'panel.html', 'panel-admin.html'];
 required.forEach((p) => { if (!pages.includes(p)) fail(`Falta la página ${p}`); });
+
+// SQL: ninguna consulta puede construirse con texto que venga de la petición.
+// Solo se permiten interpolaciones de constantes del propio código (lista blanca).
+const SQL_ALLOWED = new Set(['CONTENT_COLS', 'where', 'args.length + 1']);
+const srcDir = path.join(__dirname, '..', 'src');
+for (const f of fs.readdirSync(srcDir).filter((n) => n.endsWith('.js'))) {
+  const code = fs.readFileSync(path.join(srcDir, f), 'utf8');
+  for (const m of code.matchAll(/query\(\s*`([^`]*)`/g)) {
+    for (const e of m[1].matchAll(/\$\{([^}]*)\}/g)) if (!SQL_ALLOWED.has(e[1].trim())) fail(`src/${f}: consulta SQL con interpolación no permitida: ${e[1]}`);
+  }
+  for (const m of code.matchAll(/query\(\s*(['"])(?:(?!\1).)*\1\s*\+\s*(\w+)/g)) fail(`src/${f}: consulta SQL concatenada con ${m[2]}`);
+}
+ok('Consultas SQL parametrizadas');
 
 pages.forEach((p) => {
   const html = fs.readFileSync(path.join(PUBLIC, p), 'utf8');
