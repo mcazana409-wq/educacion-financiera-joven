@@ -26,7 +26,8 @@ pages.forEach((p) => {
   if (/<(script|link)[^>]+(src|href)="https?:\/\//i.test(html)) fail(`${p}: carga recursos externos`);
   // Comprueba que los recursos locales existen
   for (const m of html.matchAll(/(?:src|href)="((?:css|js|img)\/[^"]+)"/g)) {
-    if (!fs.existsSync(path.join(PUBLIC, m[1]))) fail(`${p}: no existe ${m[1]}`);
+    const file = m[1].split('?')[0];
+    if (!fs.existsSync(path.join(PUBLIC, file))) fail(`${p}: no existe ${file}`);
   }
 });
 ok(`${pages.length} páginas revisadas`);
