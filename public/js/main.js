@@ -88,6 +88,14 @@
     });
   }
 
+  // Contador anónimo de uso de herramientas: una vez por visita, sin cookies ni identificadores.
+  const counted = new Set();
+  window.FZUsage = function (tool) {
+    if (counted.has(tool) || !window.fetch) return;
+    counted.add(tool);
+    fetch('/api/usage', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tool }), credentials: 'omit', keepalive: true }).catch(() => {});
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     setupReveal();
     setupTilt();

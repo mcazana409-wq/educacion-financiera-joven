@@ -100,6 +100,7 @@
       window.PCStore.remove(KEY);
     });
     $('calc-form').addEventListener('submit', (e) => e.preventDefault());
+    $('c-income').addEventListener('change', () => { if (window.PCParse($('c-income').value) > 0 && window.FZUsage) window.FZUsage('calculadora'); });
     update();
   });
 })();

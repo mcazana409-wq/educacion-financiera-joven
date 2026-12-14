@@ -165,6 +165,7 @@
       showError('');
       entries.push({ id: uid(), type, date, concept, cat: $('f-cat').value, amount });
       save();
+      if (window.FZUsage) window.FZUsage('registro_local');
       $('f-month').value = date.slice(0, 7);
       $('f-concept').value = ''; $('f-amount').value = '';
       $('f-concept').focus();

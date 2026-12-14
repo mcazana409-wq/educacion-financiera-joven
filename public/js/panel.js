@@ -159,6 +159,17 @@
       location.href = 'entrar.html?salida=1';
     });
 
+    $('privacy-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget, btn = f.querySelector('button[type="submit"]'), msg = f.querySelector('.form-msg');
+      FA.setLoading(btn, true);
+      try {
+        await FA.api('/api/privacy-requests', { method: 'POST', body: { type: f.type.value, message: f.message.value.trim() || null } });
+        f.reset(); FA.showMsg(msg, 'Solicitud enviada. La revisaremos y te responderemos por email.', 'ok');
+      } catch (err) { FA.showMsg(msg, err.message, 'err'); }
+      finally { FA.setLoading(btn, false); }
+    });
+
     $('delete-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = e.currentTarget, btn = f.querySelector('button[type="submit"]'), msg = f.querySelector('.form-msg');
