@@ -2,7 +2,16 @@
 (function () {
   'use strict';
 
-  const KEY = 'financeai.registro.v1';
+  const KEY = 'finzora.registro.v1';
+  // Conserva los datos guardados con nombres anteriores de la web.
+  try {
+    if (localStorage.getItem(KEY) === null) {
+      for (const old of ['financeai.registro.v1', 'pastaclara.registro.v1']) {
+        const v = localStorage.getItem(old);
+        if (v !== null) { localStorage.setItem(KEY, v); localStorage.removeItem(old); break; }
+      }
+    }
+  } catch (e) { /* almacenamiento no disponible */ }
   const CATS = {
     gasto: ['Vivienda', 'Comida', 'Transporte', 'Ocio', 'Suscripciones', 'Ropa', 'Estudios', 'Salud', 'Regalos', 'Otros'],
     ingreso: ['Nómina', 'Beca', 'Paga', 'Trabajo puntual', 'Venta', 'Otros']

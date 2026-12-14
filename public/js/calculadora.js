@@ -2,7 +2,16 @@
 (function () {
   'use strict';
 
-  const KEY = 'financeai.calculadora.v1';
+  const KEY = 'finzora.calculadora.v1';
+  // Conserva los datos guardados con nombres anteriores de la web.
+  try {
+    if (localStorage.getItem(KEY) === null) {
+      for (const old of ['financeai.calculadora.v1', 'pastaclara.calculadora.v1']) {
+        const v = localStorage.getItem(old);
+        if (v !== null) { localStorage.setItem(KEY, v); localStorage.removeItem(old); break; }
+      }
+    }
+  } catch (e) { /* almacenamiento no disponible */ }
   const $ = (id) => document.getElementById(id);
   const num = (el) => {
     const v = window.PCParse(el.value);
