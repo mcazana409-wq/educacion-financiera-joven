@@ -31,7 +31,25 @@ Producción: https://finzora.up.railway.app
 - **Privacidad:** solicitudes de exportación o eliminación (las envían los usuarios desde su panel o se registran a mano), su gestión y qué datos se conservan.
 - **Sistema:** estado de la base de datos y del servidor, versión, migraciones, últimos errores técnicos, últimos accesos y auditoría.
 
-No hay pagos ni plan Pro activo: la página Pro solo anuncia ideas futuras.
+**FINZORA Pro** (10 € al mes u 80 € al año, IVA incluido):
+
+- Metas de ahorro guiadas: objetivo, fecha y aportaciones, con lo que conviene apartar cada mes.
+- Informes de 6, 12 o 24 meses: evolución de ingresos y gastos, gasto por categoría y tasa de ahorro.
+- Categorías propias.
+- Cursos y guías exclusivos, publicados desde la administración marcando «Solo para FINZORA Pro».
+
+**Cómo se cobra:**
+
+- El pago se hace en la tienda de Shopify (`nexus-2027-store.myshopify.com`, con el nombre FINZORA), con la app gratuita Shopify Subscriptions. Hay dos productos: `FINZORA-PRO-MENSUAL` (plan cada mes) y `FINZORA-PRO-ANUAL` (plan cada año).
+- Los botones de `pro.html` llevan directamente al pago con el plan elegido. Antes hay que marcar que se han leído las condiciones.
+- Shopify avisa a `POST /api/shopify/webhook` cuando un pedido se paga, se cancela o se actualiza (reembolsos).
+  - La web comprueba la firma HMAC con `SHOPIFY_WEBHOOK_SECRET` y descarta avisos repetidos.
+  - Activa o retira Pro en la cuenta con el **mismo email** del pedido. Si la cuenta aún no existe, se aplica al crearla.
+  - Las renovaciones se encadenan: cada periodo empieza donde termina el anterior.
+- Desde la administración (sección Suscripciones) se ven las compras y se puede dar o retirar Pro a mano.
+- La web nunca recibe datos de tarjeta.
+
+Las condiciones de venta están en `condiciones.html`.
 
 ## Seguridad
 
@@ -88,9 +106,12 @@ La migración `migrations/001_init.sql` crea estas tablas:
 | `audit_log` | quién, qué acción, sobre qué, detalles, hash de la IP y fecha (1 año) |
 | `error_log` | ruta y código de cada error técnico (90 días) |
 | `usage_daily` | contadores diarios agregados de uso (sin identificar a nadie) |
+| `pro_purchases` | cada compra o concesión de Pro: email, plan, origen (Shopify o manual), pedido, importe, estado y periodo |
+| `shopify_events` | avisos de Shopify ya procesados (evita duplicados) |
+| `savings_goals` y `goal_deposits` | metas de ahorro y sus aportaciones o retiradas |
 | `schema_migrations` | migraciones aplicadas |
 
-Migraciones: `001_init.sql` (cuentas, sesiones, categorías y movimientos) y `002_admin.sql` (roles; estado, rol y último acceso en `users`; administración, contenido, privacidad, auditoría, errores y uso).
+Migraciones: `001_init.sql` (cuentas, sesiones, categorías y movimientos), `002_admin.sql` (roles; estado, rol y último acceso en `users`; administración, contenido, privacidad, auditoría, errores y uso) y `003_pro.sql` (compras Pro, avisos de Shopify, metas de ahorro y contenido solo Pro).
 
 Borrar un usuario borra en cascada sus sesiones, movimientos y enlaces de recuperación. Las migraciones se aplican solas al arrancar (con bloqueo para que no se apliquen dos veces). También puedes aplicarlas con `npm run migrate`. Una limpieza horaria elimina sesiones caducadas, intentos antiguos y enlaces de recuperación usados.
 
@@ -120,6 +141,8 @@ Ninguna variable contiene valores en el código. Consulta `.env.example`.
 |---|---|---|
 | `DATABASE_URL` | Para las cuentas | Conexión a PostgreSQL. En Railway: `${{Postgres.DATABASE_URL}}` |
 | `ADMIN_PASSWORD` | Para el panel | Contraseña del usuario `Admin`. Secreta: solo en Railway, nunca en el código. Mínimo 12 caracteres |
+| `SHOPIFY_WEBHOOK_SECRET` | Para vender Pro | Secreto de firma de los webhooks de Shopify (Configuración → Notificaciones → Webhooks). Secreto: solo en Railway |
+| `SHOPIFY_SHOP_DOMAIN`, `PRO_CHECKOUT_MONTHLY_URL`, `PRO_CHECKOUT_ANNUAL_URL`, `PRO_MANAGE_URL` | No | Solo si cambias de tienda o de productos. Por defecto apuntan a la tienda FINZORA actual |
 | `PORT` | No | Railway la define automáticamente |
 | `APP_URL` | Recomendable | URL pública para los enlaces de recuperación |
 | `SMTP_URL` | No | Servidor de correo para recuperar contraseñas. Sin ella, no se envían correos |
@@ -135,6 +158,7 @@ Ninguna variable contiene valores en el código. Consulta `.env.example`.
 3. En el servicio web, abre **Variables** y añade:
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}` (es una referencia: Railway pone el valor, que no se copia en ningún sitio).
    - `APP_URL` = la URL pública del servicio.
+   - `SHOPIFY_WEBHOOK_SECRET` = el «Secreto de firma» que muestra Shopify en Configuración → Notificaciones → Webhooks. Cópialo tú directamente; sin él, los pagos no activan Pro.
    - `ADMIN_PASSWORD` = una contraseña larga y única para el panel de administración. Escríbela tú directamente en Railway: no la pongas en GitHub, en el código ni en mensajes.
    - Si quieres recuperación por email, añade también `SMTP_URL` y `MAIL_FROM`.
 4. En **Settings → Networking**, genera un dominio público.
