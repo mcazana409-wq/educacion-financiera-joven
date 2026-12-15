@@ -7,6 +7,7 @@ const db = require('./db');
 const S = require('./security');
 const { PROD, json, fail, readBody, cookies, clientIp, cookieHeader } = require('./http');
 const pkg = require('../package.json');
+const pro = require('./pro');
 
 const ADMIN_USER = 'Admin';
 const COOKIE = PROD ? '__Host-fa_admin' : 'fa_admin';
@@ -90,7 +91,7 @@ async function getAdminSession(req) {
 
 // ---------- validación de contenido ----------
 function validContent(b) {
-  const type = ['articulo', 'recurso', 'faq'].includes(b.type) ? b.type : null;
+  const type = ['articulo', 'recurso', 'faq', 'curso'].includes(b.type) ? b.type : null;
   const title = S.cleanText(b.title, 140);
   const summary = b.summary ? S.cleanText(b.summary, 300) : null;
   const body = typeof b.body === 'string' ? b.body.replace(/\r\n/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim() : '';
@@ -102,9 +103,9 @@ function validContent(b) {
   if (body.length > 20000) return { error: 'El texto no puede superar 20.000 caracteres.' };
   if (url && (url.length > 500 || !/^https:\/\/[^\s<>"']+$/.test(url))) return { error: 'El enlace debe empezar por https:// y no contener espacios.' };
   if (type === 'faq' && !body) return { error: 'Escribe la respuesta de la pregunta frecuente.' };
-  return { type, title, summary, body, url, status };
+  return { type, title, summary, body, url, status, pro: b.pro === true };
 }
-const CONTENT_COLS = "id, type, title, summary, body, url, status, created_by, updated_by, to_char(created_at, 'YYYY-MM-DD HH24:MI') AS created_at, to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at";
+const CONTENT_COLS = "id, type, title, summary, body, url, status, pro, created_by, updated_by, to_char(created_at, 'YYYY-MM-DD HH24:MI') AS created_at, to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS updated_at";
 
 // ---------- rutas /api/admin/* ----------
 async function handle(req, res, pathname) {
@@ -174,7 +175,7 @@ async function handle(req, res, pathname) {
   // ---------- contenido (admin y editores) ----------
   if (pathname === '/api/admin/content' && method === 'GET') {
     const type = param(req, 'type');
-    const r = ['articulo', 'recurso', 'faq'].includes(type)
+    const r = ['articulo', 'recurso', 'faq', 'curso'].includes(type)
       ? await db.query(`SELECT ${CONTENT_COLS} FROM content_items WHERE type = $1 ORDER BY updated_at DESC LIMIT 200`, [type])
       : await db.query(`SELECT ${CONTENT_COLS} FROM content_items ORDER BY updated_at DESC LIMIT 200`);
     return json(res, 200, { items: r.rows });
@@ -182,8 +183,8 @@ async function handle(req, res, pathname) {
   if (pathname === '/api/admin/content' && method === 'POST') {
     const v = validContent(await readBody(req));
     if (v.error) return fail(res, 400, v.error);
-    const r = await db.query(`INSERT INTO content_items (type, title, summary, body, url, status, created_by, updated_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$7) RETURNING ${CONTENT_COLS}`,
-      [v.type, v.title, v.summary, v.body, v.url, v.status, who]);
+    const r = await db.query(`INSERT INTO content_items (type, title, summary, body, url, status, pro, created_by, updated_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8) RETURNING ${CONTENT_COLS}`,
+      [v.type, v.title, v.summary, v.body, v.url, v.status, v.pro, who]);
     await audit(req, who, 'contenido_creado', r.rows[0].id, { tipo: v.type, titulo: v.title, estado: v.status });
     return json(res, 201, { item: r.rows[0] });
   }
@@ -191,8 +192,8 @@ async function handle(req, res, pathname) {
   if (m && method === 'PATCH') {
     const v = validContent(await readBody(req));
     if (v.error) return fail(res, 400, v.error);
-    const r = await db.query(`UPDATE content_items SET type=$2, title=$3, summary=$4, body=$5, url=$6, status=$7, updated_by=$8, updated_at=now() WHERE id=$1 RETURNING ${CONTENT_COLS}`,
-      [m[1], v.type, v.title, v.summary, v.body, v.url, v.status, who]);
+    const r = await db.query(`UPDATE content_items SET type=$2, title=$3, summary=$4, body=$5, url=$6, status=$7, pro=$9, updated_by=$8, updated_at=now() WHERE id=$1 RETURNING ${CONTENT_COLS}`,
+      [m[1], v.type, v.title, v.summary, v.body, v.url, v.status, who, v.pro]);
     if (!r.rows.length) return fail(res, 404, 'No se ha encontrado el contenido.');
     await audit(req, who, 'contenido_editado', m[1], { titulo: v.title, estado: v.status });
     return json(res, 200, { item: r.rows[0] });
@@ -235,7 +236,7 @@ async function handle(req, res, pathname) {
       db.query("SELECT count(*)::int AS n FROM privacy_requests WHERE status IN ('pendiente','en_curso')"),
       db.query("SELECT status, count(*)::int AS n FROM content_items GROUP BY status")
     ]);
-    return json(res, 200, { totals: totals.rows[0], registrationsByDay: perDay.rows, usage: usage.rows, recentErrors: errors.rows, pendingPrivacy: pending.rows[0].n, content: content.rows });
+    return json(res, 200, { pro: await pro.adminOverview(), totals: totals.rows[0], registrationsByDay: perDay.rows, usage: usage.rows, recentErrors: errors.rows, pendingPrivacy: pending.rows[0].n, content: content.rows });
   }
 
   // ---------- usuarios ----------
@@ -247,7 +248,8 @@ async function handle(req, res, pathname) {
     const total = await db.query(`SELECT count(*)::int AS n FROM users u ${where}`, args);
     const r = await db.query(
       `SELECT u.id, u.email, u.role, u.status, to_char(u.created_at, 'YYYY-MM-DD') AS created_at, to_char(u.last_login_at, 'YYYY-MM-DD HH24:MI') AS last_login_at,
-              (SELECT count(*) FROM transactions t WHERE t.user_id = u.id)::int AS movements
+              (SELECT count(*) FROM transactions t WHERE t.user_id = u.id)::int AS movements,
+              (SELECT to_char(max(period_end), 'YYYY-MM-DD') FROM pro_purchases p WHERE p.email = u.email AND p.status = 'activa' AND p.period_start <= now() AND p.period_end > now()) AS pro_until
          FROM users u ${where} ORDER BY u.created_at DESC LIMIT 25 OFFSET $${args.length + 1}`, args.concat([(page - 1) * 25]));
     return json(res, 200, { users: r.rows, total: total.rows[0].n, page, pageSize: 25 });
   }
@@ -303,6 +305,32 @@ async function handle(req, res, pathname) {
     const day = new Date().toISOString().slice(0, 10);
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="finzora-exportacion-usuario-${day}.json"` });
     return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), exportedBy: who, account: u.rows[0], transactions: tx.rows }, null, 2));
+  }
+
+  // ---------- suscripciones Pro ----------
+  if (pathname === '/api/admin/pro' && method === 'GET') {
+    const q = (param(req, 'q') || '').trim().slice(0, 100);
+    return json(res, 200, { overview: await pro.adminOverview(), config: pro.adminConfig(), purchases: await pro.adminList(q) });
+  }
+  if (pathname === '/api/admin/pro/grant' && method === 'POST') {
+    const body = await readBody(req);
+    const email = S.cleanEmail(body.email);
+    const days = parseInt(body.days, 10);
+    const note = body.note ? S.cleanText(body.note, 300) : null;
+    if (!email) return fail(res, 400, 'Escribe un email válido.');
+    if (!(days >= 1 && days <= 730)) return fail(res, 400, 'Elige entre 1 y 730 días.');
+    const id = await pro.adminGrant(email, days, note, who);
+    await audit(req, who, 'pro_concedido', email, { dias: days });
+    return json(res, 201, { ok: true, id });
+  }
+  m = pathname.match(new RegExp(`^/api/admin/pro/(${UUID})/revoke$`));
+  if (m && method === 'POST') {
+    const body = await readBody(req);
+    if (body.confirm !== true) return fail(res, 400, 'Confirma la retirada.');
+    const email = await pro.adminRevoke(m[1]);
+    if (!email) return fail(res, 404, 'No se ha encontrado un acceso Pro activo con ese identificador.');
+    await audit(req, who, 'pro_retirado', email);
+    return json(res, 200, { ok: true });
   }
 
   // ---------- privacidad ----------

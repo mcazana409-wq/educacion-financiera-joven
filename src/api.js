@@ -5,6 +5,7 @@ const S = require('./security');
 const mailer = require('./mailer');
 const { PROD, json, fail, readBody, cookies, clientIp, sameOrigin, cookieHeader, routeLabel } = require('./http');
 const admin = require('./admin');
+const pro = require('./pro');
 
 const SESSION_DAYS = 14;
 const COOKIE = PROD ? '__Host-fa_session' : 'fa_session';
@@ -56,6 +57,8 @@ async function handle(req, res, pathname) {
   if (!db.enabled) return fail(res, 503, 'Las cuentas no están disponibles en este momento.');
   const method = req.method;
   const mutating = method !== 'GET' && method !== 'HEAD';
+  // Avisos de Shopify: vienen de sus servidores (sin Origin) y se autentican con su firma HMAC.
+  if (pathname === '/api/shopify/webhook' && method === 'POST') return pro.handleWebhook(req, res);
   if (mutating && !sameOrigin(req)) return fail(res, 403, 'Petición no permitida.');
 
   if (pathname.startsWith('/api/admin/')) return admin.handle(req, res, pathname);
@@ -64,9 +67,10 @@ async function handle(req, res, pathname) {
   if (pathname === '/api/content' && method === 'GET') {
     const type = new URL(req.url, 'http://x').searchParams.get('type');
     if (!['articulo', 'recurso', 'faq'].includes(type)) return fail(res, 400, 'Tipo no válido.');
-    const r = await db.query("SELECT id, title, summary, body, url, to_char(updated_at, 'YYYY-MM-DD') AS updated FROM content_items WHERE type = $1 AND status = 'publicado' ORDER BY updated_at DESC LIMIT 50", [type]);
+    const r = await db.query("SELECT id, title, summary, body, url, to_char(updated_at, 'YYYY-MM-DD') AS updated FROM content_items WHERE type = $1 AND status = 'publicado' AND NOT pro ORDER BY updated_at DESC LIMIT 50", [type]);
     return json(res, 200, { items: r.rows });
   }
+  if (pathname === '/api/pro/config' && method === 'GET') return json(res, 200, pro.publicConfig());
   if (pathname === '/api/usage' && method === 'POST') {
     const body = await readBody(req);
     const metric = { calculadora: 'uso_calculadora', registro_local: 'uso_registro_local' }[body.tool];
@@ -155,7 +159,8 @@ async function handle(req, res, pathname) {
   const sess = await getSession(req);
   if (pathname === '/api/me' && method === 'GET') {
     if (!sess) return fail(res, 401, 'No has iniciado sesión.');
-    return json(res, 200, { email: sess.email, csrf: sess.csrf_token });
+    const st = await pro.proStatus(sess.email);
+    return json(res, 200, { email: sess.email, csrf: sess.csrf_token, pro: st.pro, proUntil: st.until });
   }
   if (!sess) return fail(res, 401, 'Tu sesión ha caducado. Vuelve a iniciar sesión.');
   if (mutating && req.headers['x-csrf-token'] !== sess.csrf_token) return fail(res, 403, 'La sesión no es válida. Recarga la página.');
@@ -167,8 +172,10 @@ async function handle(req, res, pathname) {
     return json(res, 200, { ok: true });
   }
 
+  if (pathname.startsWith('/api/pro/')) return pro.handle(req, res, pathname, sess);
+
   if (pathname === '/api/categories' && method === 'GET') {
-    const r = await db.query('SELECT id, kind, name FROM categories WHERE user_id IS NULL OR user_id = $1 ORDER BY kind, id', [uid]);
+    const r = await db.query('SELECT id, kind, name, (user_id IS NOT NULL) AS own FROM categories WHERE user_id IS NULL OR user_id = $1 ORDER BY kind, (user_id IS NOT NULL), id', [uid]);
     return json(res, 200, { categories: r.rows });
   }
 
@@ -219,7 +226,9 @@ async function handle(req, res, pathname) {
       res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="finzora-movimientos-${day}.csv"` });
       return res.end('﻿' + lines.join('\r\n'));
     }
-    const data = { exportedAt: new Date().toISOString(), account: { email: user.rows[0].email, createdAt: user.rows[0].created_at }, transactions: tx.map(({ categoryId, ...t }) => t) };
+    const goals = (await db.query("SELECT g.name, g.target_cents, to_char(g.deadline, 'YYYY-MM-DD') AS deadline, COALESCE(json_agg(json_build_object('fecha', to_char(d.occurred_on, 'YYYY-MM-DD'), 'importe', d.amount_cents / 100.0) ORDER BY d.occurred_on) FILTER (WHERE d.id IS NOT NULL), '[]') AS aportaciones FROM savings_goals g LEFT JOIN goal_deposits d ON d.goal_id = g.id WHERE g.user_id = $1 GROUP BY g.id ORDER BY g.created_at", [uid])).rows
+      .map((g) => ({ meta: g.name, objetivo: Number(g.target_cents) / 100, fechaLimite: g.deadline, aportaciones: g.aportaciones }));
+    const data = { exportedAt: new Date().toISOString(), account: { email: user.rows[0].email, createdAt: user.rows[0].created_at }, transactions: tx.map(({ categoryId, ...t }) => t), savingsGoals: goals };
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="finzora-datos-${day}.json"` });
     return res.end(JSON.stringify(data, null, 2));
   }

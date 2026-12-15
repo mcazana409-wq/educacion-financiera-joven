@@ -43,4 +43,14 @@ function cookieHeader(name, value, maxAge, sameSite) {
 // Ruta sin identificadores, para registrar errores sin datos personales.
 const routeLabel = (method, pathname) => method + ' ' + pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, ':id').slice(0, 80);
 
-module.exports = { PROD, json, fail, readBody, cookies, clientIp, sameOrigin, cookieHeader, routeLabel };
+// Cuerpo sin interpretar (para verificar firmas de webhooks). Límite propio, mayor que el de la API.
+function readRaw(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0; const chunks = [];
+    req.on('data', (c) => { size += c.length; if (size > limit) { reject(Object.assign(new Error('big'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+module.exports = { PROD, json, fail, readBody, readRaw, cookies, clientIp, sameOrigin, cookieHeader, routeLabel };
