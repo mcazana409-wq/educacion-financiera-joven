@@ -16,7 +16,7 @@ const fail = (msg) => { failures++; console.error('✗ ' + msg); };
 const ok = (msg) => console.log('✓ ' + msg);
 
 const pages = fs.readdirSync(PUBLIC).filter((f) => f.endsWith('.html'));
-const required = ['index.html', 'conceptos.html', 'registro.html', 'calculadora.html', 'recursos.html', 'contacto.html', 'privacidad.html', 'aviso-legal.html', 'pro.html', 'entrar.html', 'crear-cuenta.html', 'recuperar.html', 'restablecer.html', 'panel.html', 'panel-admin.html'];
+const required = ['index.html', 'conceptos.html', 'registro.html', 'calculadora.html', 'recursos.html', 'contacto.html', 'privacidad.html', 'aviso-legal.html', 'pro.html', 'entrar.html', 'crear-cuenta.html', 'recuperar.html', 'restablecer.html', 'panel.html', 'panel-admin.html', 'condiciones.html'];
 required.forEach((p) => { if (!pages.includes(p)) fail(`Falta la página ${p}`); });
 
 // SQL: ninguna consulta puede construirse con texto que venga de la petición.
