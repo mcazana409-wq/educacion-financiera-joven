@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#eef3fb">
   <title>Administración · FINZORA</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/admin.css?v=2">
-  <script src="js/admin.js?v=2" defer></script>
+  <link rel="stylesheet" href="css/admin.css?v=3">
+  <script src="js/admin.js?v=3" defer></script>
 </head>
 <body>
   <!-- La página no contiene datos: todo llega desde /api/admin/*, que exige una sesión de administración válida. -->
@@ -42,6 +42,7 @@
         <button type="button" data-section="resumen" data-admin>Resumen</button>
         <button type="button" data-section="usuarios" data-admin>Usuarios</button>
         <button type="button" data-section="contenido">Contenido</button>
+        <button type="button" data-section="suscripciones" data-admin>Suscripciones</button>
         <button type="button" data-section="privacidad" data-admin>Privacidad</button>
         <button type="button" data-section="sistema" data-admin>Sistema</button>
       </nav>
@@ -81,9 +82,34 @@
           <button type="button" role="tab" data-ctype="articulo" aria-selected="false">Artículos</button>
           <button type="button" role="tab" data-ctype="recurso" aria-selected="false">Recursos</button>
           <button type="button" role="tab" data-ctype="faq" aria-selected="false">Preguntas frecuentes</button>
+          <button type="button" role="tab" data-ctype="curso" aria-selected="false">Cursos</button>
         </div>
         <div id="content-list" class="list"></div>
         <div class="glass card"><h2>Historial de cambios</h2><div id="content-audit"></div></div>
+      </section>
+
+      <!-- Suscripciones -->
+      <section id="sec-suscripciones" class="section" hidden>
+        <div class="sec-head"><div><p class="eyebrow">Suscripciones</p><h1>FINZORA Pro</h1></div><button class="btn ghost small" type="button" data-reload>Actualizar</button></div>
+        <div class="kpis" id="pro-kpis"></div>
+        <div id="pro-config" class="alert" hidden></div>
+        <div class="grid2">
+          <form class="glass card form" id="pro-grant" novalidate>
+            <h2>Dar acceso Pro a mano</h2>
+            <p class="muted tiny">Para regalos, pruebas o resolver incidencias. Queda en la auditoría.</p>
+            <label class="field"><span>Email de la cuenta</span><input name="email" type="email" required maxlength="254"></label>
+            <label class="field"><span>Días</span><input name="days" type="number" min="1" max="730" value="30" required></label>
+            <label class="field"><span>Motivo (opcional)</span><input name="note" maxlength="300"></label>
+            <p class="form-msg alert" role="alert" hidden></p>
+            <button class="btn primary small" type="submit">Dar acceso Pro</button>
+          </form>
+          <div class="glass card"><h2>Cómo funciona</h2>
+            <p class="muted">Los pagos se hacen en Shopify. Cuando un pedido se paga, Shopify avisa a la web y se activa Pro en la cuenta con el mismo email. Las renovaciones lo prolongan; las cancelaciones y reembolsos lo retiran.</p>
+            <p class="muted tiny" id="pro-links"></p>
+          </div>
+        </div>
+        <form class="glass toolbar" id="pro-search" role="search"><input type="search" name="q" placeholder="Buscar por email" maxlength="100" aria-label="Buscar por email"><button class="btn primary small" type="submit">Buscar</button></form>
+        <div id="pro-list" class="list"></div>
       </section>
 
       <!-- Privacidad -->
@@ -135,7 +161,8 @@
   <dialog id="c-dialog" class="dialog">
     <form id="c-form" class="form" novalidate>
       <h2 id="c-title">Nuevo contenido</h2>
-      <label class="field"><span>Tipo</span><select name="type"><option value="articulo">Artículo</option><option value="recurso">Recurso</option><option value="faq">Pregunta frecuente</option></select></label>
+      <label class="field"><span>Tipo</span><select name="type"><option value="articulo">Artículo</option><option value="recurso">Recurso</option><option value="faq">Pregunta frecuente</option><option value="curso">Curso</option></select></label>
+      <label class="checkline"><input type="checkbox" name="pro"> <span>Solo para FINZORA Pro (no se muestra en Recursos)</span></label>
       <label class="field"><span>Título o pregunta</span><input name="title" required maxlength="140"></label>
       <label class="field"><span>Resumen (opcional)</span><input name="summary" maxlength="300"></label>
       <label class="field"><span>Texto o respuesta</span><textarea name="body" rows="8" maxlength="20000"></textarea></label>

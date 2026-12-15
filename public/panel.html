@@ -7,10 +7,11 @@
   <meta name="description" content="Tu panel de ingresos y gastos.">
   <meta name="theme-color" content="#0a1224">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css?v=5">
-  <script src="js/main.js?v=5" defer></script>
-  <script src="js/app.js?v=5" defer></script>
-  <script src="js/panel.js?v=5" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=6">
+  <script src="js/main.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+  <script src="js/panel.js?v=6" defer></script>
+  <script src="js/pro-panel.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -85,6 +86,67 @@
         </div>
       </div>
     </section>
+    <section class="container pro-zone" id="pro-zone" aria-labelledby="pro-title">
+      <div class="pro-head">
+        <div><span class="pill sun pro-badge" id="pro-badge">FINZORA Pro</span><h2 id="pro-title">Herramientas Pro</h2><p class="muted" id="pro-sub"></p></div>
+        <a class="btn btn-secondary btn-small" id="pro-manage" target="_blank" rel="noopener noreferrer" hidden>Gestionar suscripción</a>
+      </div>
+      <div class="panel-card pro-locked" id="pro-locked" hidden>
+        <ul class="pro-feats">
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><strong>Metas de ahorro guiadas</strong> con lo que conviene apartar cada mes</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><strong>Informes de 12 meses</strong>: evolución, categorías y tasa de ahorro</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><strong>Categorías propias</strong> para tus ingresos y gastos</li>
+          <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><strong>Cursos y guías</strong> exclusivos</li>
+        </ul>
+        <a class="btn btn-primary" href="pro.html">Ver planes · desde 6,67 €/mes</a>
+      </div>
+      <div id="pro-app" hidden>
+        <div class="pro-tabs" role="tablist" aria-label="Herramientas Pro">
+          <button type="button" role="tab" data-protab="metas" aria-selected="true">Metas</button>
+          <button type="button" role="tab" data-protab="informes" aria-selected="false">Informes</button>
+          <button type="button" role="tab" data-protab="categorias" aria-selected="false">Categorías</button>
+          <button type="button" role="tab" data-protab="aprende" aria-selected="false">Aprende</button>
+        </div>
+        <div class="panel-card" data-pane="metas">
+          <form id="goal-form" class="pro-form" novalidate>
+            <div class="field"><label for="g-name">Meta</label><input id="g-name" name="name" maxlength="60" placeholder="Ej.: viaje de verano" required></div>
+            <div class="field"><label for="g-target">Objetivo (€)</label><input id="g-target" name="target" inputmode="decimal" placeholder="600" required></div>
+            <div class="field"><label for="g-deadline">Fecha (opcional)</label><input id="g-deadline" name="deadline" type="date"></div>
+            <button class="btn btn-primary" type="submit">Crear meta</button>
+            <p class="form-msg" role="alert" hidden></p>
+          </form>
+          <div class="goal-list" id="goal-list"></div>
+        </div>
+        <div class="panel-card" data-pane="informes" hidden>
+          <div class="head"><h3>Últimos <select id="rep-months" aria-label="Periodo"><option value="6">6</option><option value="12" selected>12</option><option value="24">24</option></select> meses</h3><span class="rep-legend"><i class="inc"></i>Ingresos <i class="exp"></i>Gastos</span></div>
+          <div class="rep-kpis" id="rep-kpis"></div>
+          <div class="rep-chart" id="rep-chart"></div>
+          <h3>Gasto por categoría</h3>
+          <div id="rep-cats"></div>
+        </div>
+        <div class="panel-card" data-pane="categorias" hidden>
+          <form id="cat-form" class="pro-form" novalidate>
+            <div class="field"><label for="c-kind">Tipo</label><select id="c-kind" name="kind"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></div>
+            <div class="field"><label for="c-name">Nombre</label><input id="c-name" name="name" maxlength="30" placeholder="Ej.: Gimnasio" required></div>
+            <button class="btn btn-primary" type="submit">Añadir categoría</button>
+            <p class="form-msg" role="alert" hidden></p>
+          </form>
+          <div id="cat-list" class="own-cats"></div>
+        </div>
+        <div class="panel-card" data-pane="aprende" hidden><div id="pro-content"></div></div>
+      </div>
+    </section>
+    <dialog class="sheet" id="deposit-sheet" aria-labelledby="deposit-title">
+      <div class="grab" aria-hidden="true"></div>
+      <form id="deposit-form" novalidate>
+        <h2 id="deposit-title">Meta</h2>
+        <div class="seg wide" role="radiogroup" aria-label="Tipo"><input type="radio" name="kind" id="dk-in" value="aporte" checked><label for="dk-in">+ Aportar</label><input type="radio" name="kind" id="dk-out" value="retirada"><label for="dk-out">− Retirar</label></div>
+        <div class="field"><label for="dep-amount">Importe (€)</label><input class="amount-input" id="dep-amount" name="amount" inputmode="decimal" placeholder="0,00" required></div>
+        <div class="field"><label for="dep-date">Fecha</label><input id="dep-date" name="date" type="date" required></div>
+        <p class="form-msg" role="alert" hidden></p>
+        <div class="sheet-actions"><button class="btn btn-secondary" type="button" id="deposit-cancel">Cancelar</button><button class="btn btn-primary" type="submit">Guardar</button></div>
+      </form>
+    </dialog>
     <button class="fab" type="button" data-add aria-label="Añadir movimiento"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Añadir</button>
     <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
       <div class="grab" aria-hidden="true"></div>
@@ -125,6 +187,7 @@
           <ul>
             <li><a href="aviso-legal.html">Aviso legal</a></li>
             <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="condiciones.html">Condiciones de FINZORA Pro</a></li>
             <li><a href="contacto.html">Contacto</a></li>
             <li><a href="panel.html">Mi cuenta</a></li>
           </ul>

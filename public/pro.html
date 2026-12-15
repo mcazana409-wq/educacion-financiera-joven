@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Plan Pro (próximamente) · Finzora</title>
-  <meta name="description" content="Funciones opcionales que estamos preparando. Todavía no hay pagos.">
+  <title>FINZORA Pro · Finzora</title>
+  <meta name="description" content="FINZORA Pro: metas de ahorro, informes avanzados, categorías propias y cursos. 10 € al mes u 80 € al año.">
   <meta name="theme-color" content="#0a1224">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css?v=5">
-  <script src="js/main.js?v=5" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=6">
+  <script src="js/main.js?v=6" defer></script>
+  <script src="js/pro-page.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -37,34 +38,61 @@
   <main id="contenido">
     <section class="page-head">
       <div class="container">
-        <span class="eyebrow">En preparación</span>
-        <h1>Plan Pro</h1>
-        <p class="lead">Ideas de funciones extra opcionales. <strong>Todavía no está disponible y no se puede pagar nada.</strong> Todo el contenido educativo seguirá siendo gratuito.</p>
+        <span class="eyebrow">Plan Pro</span>
+        <h1>Más herramientas para organizar tu dinero</h1>
+        <p class="lead">Todo el contenido educativo y las herramientas básicas siguen siendo gratis. Pro añade funciones para quien quiere ir un paso más allá.</p>
       </div>
     </section>
     <section class="section-tight">
-      <div class="container plans">
-        <div class="card plan">
-          <span class="pill mint">Disponible</span>
+      <div class="container plans plans-3">
+        <div class="card plan reveal">
+          <span class="pill mint">Siempre gratis</span>
           <h2 style="margin-top:10px">Gratis</h2>
           <p class="price">0 €</p>
           <ul>
             <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Guía de conceptos básicos</li>
-            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Registro de ingresos y gastos (local)</li>
-            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Calculadora de presupuesto</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Registro y calculadora de presupuesto</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Cuenta con panel mensual y exportación</li>
             <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>Recursos gratuitos</li>
           </ul>
-          <a class="btn btn-primary" href="registro.html">Usar ahora <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-secondary" href="crear-cuenta.html">Crear cuenta gratis</a>
         </div>
-        <div class="card plan pro" data-plan="pro" data-available="false">
-          <span class="pill sun">Próximamente</span>
-          <h2 style="margin-top:10px">Pro</h2>
-          <p class="price">Precio por definir</p>
+        <div class="card plan pro reveal tilt">
+          <span class="pill sun">Pro mensual</span>
+          <h2 style="margin-top:10px">Mensual</h2>
+          <p class="price">10 € <small>/ mes</small></p>
           <ul>
-            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Ideas en estudio: retos de ahorro guiados, más categorías y gráficos, cursos cortos.</li>
-            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Cualquier sincronización de datos entre dispositivos se haría solo con tu consentimiento expreso y un sistema seguro.</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Metas de ahorro guiadas</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Informes y gráficos de 12 meses</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Categorías propias</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Cursos y guías exclusivos</li>
           </ul>
-          <button class="btn btn-secondary" type="button" disabled aria-disabled="true">Aún no disponible</button>
+          <a class="btn btn-primary" data-buy="monthly" href="#comprar" aria-disabled="true">Suscribirme por 10 €/mes</a>
+          <p class="plan-note">Se renueva cada mes. Cancela cuando quieras.</p>
+        </div>
+        <div class="card plan pro best reveal tilt">
+          <span class="pill mint">Ahorras 40 € al año</span>
+          <h2 style="margin-top:10px">Anual</h2>
+          <p class="price">80 € <small>/ año</small></p>
+          <ul>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Todo lo de Pro mensual</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Equivale a 6,67 € al mes</li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Un solo pago al año</li>
+          </ul>
+          <a class="btn btn-primary" data-buy="annual" href="#comprar" aria-disabled="true">Suscribirme por 80 €/año</a>
+          <p class="plan-note">Se renueva cada año. Cancela cuando quieras.</p>
+        </div>
+      </div>
+      <div class="narrow" id="comprar" style="margin-top:22px">
+        <div class="card">
+          <h2 style="margin-top:0">Antes de pagar</h2>
+          <ol class="buy-steps">
+            <li><strong>Usa el mismo email</strong> en el pago que en tu cuenta de FINZORA. Así Pro se activa solo. <span id="buy-email" class="muted"></span></li>
+            <li>El pago lo gestiona <strong>Shopify</strong> de forma segura. FINZORA no ve ni guarda los datos de tu tarjeta.</li>
+            <li>Precios con IVA incluido. Puedes cancelar desde «Suscripciones» en tu cuenta de la tienda; conservas Pro hasta el final del periodo pagado.</li>
+          </ol>
+          <label class="check"><input type="checkbox" id="buy-accept"><span>He leído las <a href="condiciones.html" target="_blank">condiciones de contratación</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
+          <p class="form-msg" id="buy-msg" role="alert" hidden></p>
         </div>
       </div>
     </section>
@@ -100,6 +128,7 @@
           <ul>
             <li><a href="aviso-legal.html">Aviso legal</a></li>
             <li><a href="privacidad.html">Política de privacidad</a></li>
+            <li><a href="condiciones.html">Condiciones de FINZORA Pro</a></li>
             <li><a href="contacto.html">Contacto</a></li>
             <li><a href="panel.html">Mi cuenta</a></li>
           </ul>
