@@ -76,7 +76,7 @@
     $('who').textContent = me.actor; $('who-role').textContent = me.role === 'admin' ? 'Administrador' : 'Editor';
     document.querySelectorAll('[data-admin]').forEach((b) => { b.hidden = me.role !== 'admin'; });
     const wanted = (location.hash || '').slice(1);
-    go(me.role === 'admin' ? (['resumen', 'usuarios', 'contenido', 'privacidad', 'sistema'].includes(wanted) ? wanted : 'resumen') : 'contenido');
+    go(me.role === 'admin' ? (['resumen', 'usuarios', 'contenido', 'suscripciones', 'privacidad', 'sistema'].includes(wanted) ? wanted : 'resumen') : 'contenido');
   }
 
   $('logout').addEventListener('click', async (e) => {
@@ -104,7 +104,7 @@
     load(name);
   }
   function load(name) {
-    const f = { resumen: loadOverview, usuarios: loadUsers, contenido: loadContent, privacidad: loadPrivacy, sistema: loadSystem }[name];
+    const f = { resumen: loadOverview, usuarios: loadUsers, contenido: loadContent, suscripciones: loadPro, privacidad: loadPrivacy, sistema: loadSystem }[name];
     if (f) f().catch((e) => { if (e.status !== 401) toast(e.message, 'err'); });
   }
   const skeleton = (box, n = 3) => { box.replaceChildren(...Array.from({ length: n }, () => el('div', { class: 'skeleton' }))); };
@@ -140,6 +140,7 @@
       kpi('Usuarios activos', fmt(t.active30), 'Entraron en 30 días · ' + fmt(t.active7) + ' en 7 días', 'good'),
       kpi('Nuevos registros', fmt(t.new7), 'Últimos 7 días · ' + fmt(t.new30) + ' en 30 días'),
       kpi('Movimientos guardados', fmt(t.transactions), 'Total de todas las cuentas'),
+      kpi('Pro activos', fmt(d.pro.proActive), fmt(d.pro.sales30) + ' ventas en 30 días · ' + eur(d.pro.revenue30), 'good'),
       kpi('Errores (24 h)', fmt(t.errors24), 'Errores técnicos registrados', t.errors24 ? 'bad' : 'good'),
       kpi('Privacidad pendiente', fmt(d.pendingPrivacy), 'Solicitudes abiertas', d.pendingPrivacy ? 'bad' : '')
     );
@@ -185,6 +186,7 @@
     return el('div', { class: 'glass item' },
       el('div', null, el('div', { class: 'title', text: u.email }),
         el('div', { class: 'meta' }, el('span', { class: 'badge ' + (active ? 'green' : 'red'), text: active ? 'Activa' : 'Desactivada' }),
+          u.pro_until ? el('span', { class: 'badge indigo', text: 'Pro hasta ' + u.pro_until }) : null,
           el('span', { text: 'Alta: ' + u.created_at }), el('span', { text: 'Último acceso: ' + (u.last_login_at || '—') }), el('span', { text: fmt(u.movements) + ' movimientos' }))),
       el('div', { class: 'actions' }, role,
         el('button', { class: 'btn ghost small', type: 'button', text: active ? 'Desactivar' : 'Activar', onclick: () => confirmBox({
@@ -204,7 +206,7 @@
   }
 
   // ---------- contenido ----------
-  const TYPES = { articulo: 'Artículo', recurso: 'Recurso', faq: 'Pregunta frecuente' };
+  const TYPES = { articulo: 'Artículo', recurso: 'Recurso', faq: 'Pregunta frecuente', curso: 'Curso' };
   const cDlg = $('c-dialog'), cForm = $('c-form');
   let editing = null;
   document.querySelectorAll('[data-ctype]').forEach((b) => b.addEventListener('click', () => {
@@ -216,14 +218,14 @@
   function openEditor(item) {
     editing = item; cForm.reset(); showMsg(cForm, '');
     $('c-title').textContent = item ? 'Editar contenido' : 'Nuevo contenido';
-    if (item) { cForm.type.value = item.type; cForm.title.value = item.title; cForm.summary.value = item.summary || ''; cForm.body.value = item.body || ''; cForm.url.value = item.url || ''; }
+    if (item) { cForm.type.value = item.type; cForm.title.value = item.title; cForm.summary.value = item.summary || ''; cForm.body.value = item.body || ''; cForm.url.value = item.url || ''; cForm.pro.checked = Boolean(item.pro); }
     else if (state.cType) cForm.type.value = state.cType;
     cDlg.showModal(); cForm.title.focus();
   }
   cForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.submitter, status = btn && btn.value === 'publicado' ? 'publicado' : 'borrador';
-    const body = { type: cForm.type.value, title: cForm.title.value, summary: cForm.summary.value || null, body: cForm.body.value, url: cForm.url.value.trim() || null, status };
+    const body = { type: cForm.type.value, title: cForm.title.value, summary: cForm.summary.value || null, body: cForm.body.value, url: cForm.url.value.trim() || null, status, pro: cForm.pro.checked };
     loading(btn, true);
     try {
       await api(editing ? 'content/' + editing.id : 'content', { method: editing ? 'PATCH' : 'POST', body });
@@ -238,6 +240,7 @@
       el('div', null, el('div', { class: 'title', text: c.title }),
         el('div', { class: 'meta' }, el('span', { class: 'badge indigo', text: TYPES[c.type] }),
           el('span', { class: 'badge ' + (c.status === 'publicado' ? 'green' : 'amber'), text: c.status === 'publicado' ? 'Publicado' : 'Borrador' }),
+          c.pro ? el('span', { class: 'badge indigo', text: 'Solo Pro' }) : null,
           el('span', { text: 'Creado ' + c.created_at + ' por ' + c.created_by }), el('span', { text: 'Último cambio ' + c.updated_at + ' por ' + c.updated_by }))),
       el('div', { class: 'actions' },
         el('button', { class: 'btn ghost small', type: 'button', text: 'Editar', onclick: () => openEditor(c) }),
@@ -249,12 +252,53 @@
     const a = await api('audit?scope=content');
     $('content-audit').replaceChildren(auditTable(a.entries));
   }
-  const ACTIONS = { contenido_creado: 'Creó', contenido_editado: 'Editó', contenido_eliminado: 'Eliminó', login_ok: 'Entró', login_fallido: 'Intento fallido', login_bloqueado: 'Bloqueado por intentos', login_sin_permiso: 'Sin permiso', logout: 'Salió', usuario_actualizado: 'Actualizó usuario', usuario_eliminado: 'Eliminó usuario', datos_usuario_eliminados: 'Borró datos de usuario', datos_usuario_exportados: 'Exportó datos de usuario', solicitud_privacidad_creada: 'Registró solicitud', solicitud_privacidad_actualizada: 'Actualizó solicitud' };
+  const ACTIONS = { pro_concedido: 'Dio acceso Pro', pro_retirado: 'Retiró acceso Pro', contenido_creado: 'Creó', contenido_editado: 'Editó', contenido_eliminado: 'Eliminó', login_ok: 'Entró', login_fallido: 'Intento fallido', login_bloqueado: 'Bloqueado por intentos', login_sin_permiso: 'Sin permiso', logout: 'Salió', usuario_actualizado: 'Actualizó usuario', usuario_eliminado: 'Eliminó usuario', datos_usuario_eliminados: 'Borró datos de usuario', datos_usuario_exportados: 'Exportó datos de usuario', solicitud_privacidad_creada: 'Registró solicitud', solicitud_privacidad_actualizada: 'Actualizó solicitud' };
   function auditTable(rows) {
     if (!rows.length) return el('p', { class: 'muted', text: 'Sin cambios registrados.' });
     return el('table', { class: 'table' }, el('thead', null, el('tr', null, el('th', { text: 'Fecha' }), el('th', { text: 'Quién' }), el('th', { text: 'Acción' }), el('th', { text: 'Detalle' }))),
       el('tbody', null, rows.map((r) => el('tr', null, el('td', { text: r.at }), el('td', { text: r.actor }), el('td', { text: ACTIONS[r.action] || r.action }),
         el('td', { text: [r.details && (r.details.titulo || r.details.estado || r.details.rol || r.details.tipo || r.details.status || r.details.role), r.target && !/^[0-9a-f-]{36}$/.test(r.target) ? r.target : null].filter(Boolean).join(' · ') })))));
+  }
+
+  // ---------- suscripciones ----------
+  const eur = (n) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0);
+  const PSRC = { shopify: 'Shopify', admin: 'Manual' };
+  const PST = { activa: ['Activa', 'green'], reembolsada: ['Reembolsada', 'gray'], cancelada: ['Cancelada', 'gray'], revocada: ['Retirada', 'red'] };
+  let proQ = '';
+  $('pro-search').addEventListener('submit', (e) => { e.preventDefault(); proQ = e.currentTarget.q.value.trim(); loadPro(); });
+  $('pro-grant').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.currentTarget, btn = f.querySelector('button[type=submit]');
+    loading(btn, true); showMsg(f, '');
+    try { await api('pro/grant', { method: 'POST', body: { email: f.email.value, days: f.days.value, note: f.note.value || null } }); f.reset(); f.days.value = 30; toast('Acceso Pro concedido.'); loadPro(); }
+    catch (err) { showMsg(f, err.message); } finally { loading(btn, false); }
+  });
+  async function loadPro() {
+    skeleton($('pro-list'), 2);
+    const d = await api('pro' + (proQ ? '?q=' + encodeURIComponent(proQ) : ''));
+    $('pro-kpis').replaceChildren(
+      kpi('Pro activos', fmt(d.overview.proActive), 'Cuentas con acceso ahora', 'good'),
+      kpi('Ventas (30 días)', fmt(d.overview.sales30), 'Pagos recibidos de Shopify'),
+      kpi('Ingresos (30 días)', eur(d.overview.revenue30), 'Importe de esos pagos, IVA incluido', 'accent'));
+    const cfg = $('pro-config');
+    cfg.hidden = d.config.webhookConfigured;
+    cfg.className = 'alert err';
+    cfg.textContent = 'Falta la variable SHOPIFY_WEBHOOK_SECRET en Railway: los pagos no activarán Pro hasta que la añadas.';
+    $('pro-links').textContent = 'Tienda: ' + d.config.shop;
+    $('pro-list').replaceChildren(...(d.purchases.length ? d.purchases.map((p) => {
+      const [label, color] = PST[p.status];
+      return el('div', { class: 'glass item' },
+        el('div', null, el('div', { class: 'title', text: p.email }),
+          el('div', { class: 'meta' }, el('span', { class: 'badge indigo', text: p.plan === 'manual' ? 'Manual' : 'Pro ' + p.plan }),
+            el('span', { class: 'badge ' + color, text: label }), p.current ? el('span', { class: 'badge green', text: 'En curso' }) : null,
+            el('span', { text: PSRC[p.source] + (p.order_name ? ' ' + p.order_name : '') }),
+            el('span', { text: p.period_start + ' → ' + p.period_end }),
+            p.amount != null ? el('span', { text: eur(p.amount) }) : null,
+            p.note ? el('span', { text: '«' + p.note + '»' }) : null)),
+        el('div', { class: 'actions' }, p.status === 'activa' ? el('button', { class: 'btn danger small', type: 'button', text: 'Retirar', onclick: () => confirmBox({
+          title: 'Retirar acceso Pro', text: `Se retirará este periodo de Pro a ${p.email}.` + (p.source === 'shopify' ? ' Esto no cancela ni reembolsa el cobro en Shopify: hazlo allí si corresponde.' : ''), ok: 'Retirar',
+          run: async () => { await api('pro/' + p.id + '/revoke', { method: 'POST', body: { confirm: true } }); toast('Acceso retirado.'); loadPro(); } }) }) : null));
+    }) : [empty('No hay compras ni accesos Pro todavía.')]));
   }
 
   // ---------- privacidad ----------

@@ -145,6 +145,11 @@
     $('app').hidden = false;
     if (new URLSearchParams(location.search).get('bienvenida')) { FA.toast('¡Cuenta creada! Añade tu primer movimiento.'); history.replaceState(null, '', 'panel.html'); }
     try { cats = (await FA.api('/api/categories')).categories; } catch (e) { FA.toast(e.message, 'err'); }
+    // Las funciones Pro (pro-panel.js) se activan con este aviso y piden recargar categorías si cambian.
+    document.addEventListener('fz:categories-changed', async () => {
+      try { cats = (await FA.api('/api/categories')).categories; await load(); } catch (e) { /* se reintentará al recargar */ }
+    });
+    document.dispatchEvent(new CustomEvent('fz:ready', { detail: me }));
 
     $('prev').addEventListener('click', () => { month = shiftMonth(month, -1); load(); });
     $('next').addEventListener('click', () => { month = shiftMonth(month, 1); load(); });
